@@ -21,7 +21,7 @@ const SITE = {
     {
       title: "Three-Axis Planar Manipulator",
       group: "school",
-      category: "SCHOOL · IN PROGRESS",
+      category: "SCHOOL · COMPLETED",
       description: "Trajectory planning, motor modeling, and P/PI control for a three-axis pick-and-place arm.",
       image: "assets/planar/pi-control-side.gif",
       imageAlt: "Animated planar manipulator moving a sphere with PI control",
