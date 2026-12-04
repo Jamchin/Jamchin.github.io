@@ -2,7 +2,7 @@
    PLANAR MANIPULATOR — BLUEPRINT THEME
    Search these headings to jump around:
    01 TOKENS · 02 BASE + GRID · 03 SCENES (snap) · 04 SHEET INDEX · 05 HERO
-   06 TYPE + LABELS · 07 FIGURES · 08 TABLES + STATS · 09 DETAILS · 10 MOTION · 11 MOBILE
+   06 TYPE + LABELS · 07 FIGURES · 08 TABLES + STATS · 09 DETAILS · 10 MOTION · 11 MOBILE · 12 IK EXPLORER
    ============================================================================ */
 
 /* 01 / TOKENS — recolor the whole page here. The cad-viewer styles read --coral, --line, --panel, etc.
@@ -194,6 +194,11 @@ code { font-family: var(--mono); font-size: 0.88em; color: var(--accent); }
 .split { display: grid; gap: 36px; align-items: start; }
 @media (min-width: 960px) {
   .split { grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.4fr); gap: 56px; }
+  /* Side by side, the text column sits at the vertical middle of the screen and stays there while the figures
+     scroll past, never leaving its own section. planar-blueprint.js measures the column into --lead-h.
+     Without JavaScript it is simply centered beside the figures. */
+  .split > .lead-copy { align-self: center; }
+  .js .split > .lead-copy { align-self: start; position: sticky; top: max(72px, calc(50vh - var(--lead-h, 0px) / 2)); }
 }
 .lead-copy { position: relative; }
 /* Dimension-line flourish under each heading. */
@@ -301,6 +306,157 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); 
   .title-block div:nth-child(2) { border-right: 0; }
   .title-block div:nth-child(n + 3) { border-top: 1px solid var(--line); }
 }
+/* 12 / IK EXPLORER — Trajectory sheet: the IK loop's code beside a live plot of the arm, plus a derivation card
+   that explains whichever code step is hovered (planar-ik.js). Colors carry through code values, plot, card, and strip:
+   joint/link 1 coral, 2 amber, 3 lime; the right triangle behind ℓ and α (Px, Py) is a light portfolio blue. */
+.ik-panel { --blue-soft: color-mix(in srgb, var(--blue) 55%, white); }
+.ik-panel .q1, .ik-panel .l1 { --c: var(--coral); }
+.ik-panel .q2, .ik-panel .l2 { --c: var(--amber); }
+.ik-panel .q3, .ik-panel .l3 { --c: var(--lime); }
+.ik-panel .leg { --c: var(--blue-soft); }
+.ik-block { margin-top: clamp(56px, 9vh, 96px); padding-top: 30px; border-top: 1px dashed var(--line); }
+.ik-block > h3 { margin-top: 0; }
+.ik-block > p { max-width: 72ch; }
+.ik-block > .content-details { margin-top: 18px; }
+.ik-panel {
+  margin-top: 24px;
+  border: 1px solid var(--accent);
+  background: var(--panel);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 7%, transparent), 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+.ik-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+.ik-head h4 { margin: 0; font: 600 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+.ik-head h4 span { color: var(--muted); font-weight: 400; letter-spacing: 0.04em; text-transform: none; }
+.ik-transport { display: flex; align-items: center; gap: 14px; font: 12px/1 var(--mono); font-variant-numeric: tabular-nums; }
+.ik-btn {
+  min-height: 40px; padding: 10px 16px;
+  border: 1px solid var(--line); border-radius: 2px;
+  background: transparent; color: var(--white);
+  font: 600 11px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.ik-btn:hover { border-color: var(--accent); }
+.ik-btn[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+
+/* Code column: each step is a group of lines; the right-hand column shows that line's value for the current point. */
+.ik-body { display: grid; grid-template-areas: "fig" "deriv" "code"; }
+.ik-code-wrap { grid-area: code; min-width: 0; background: var(--sunken); }
+.ik-consts { margin: 0; padding: 14px 18px 6px; font: 11px/1.5 var(--mono); letter-spacing: 0.04em; color: var(--muted); max-width: none; }
+.ik-code { overflow-x: auto; padding: 4px 0 16px; font: 0.78rem/1.8 var(--mono); }
+.ik-lines { display: grid; gap: 4px; min-width: max-content; }
+.ik-step { border-left: 2px solid transparent; cursor: pointer; transition: opacity 0.2s, background-color 0.2s, border-color 0.2s; }
+.ik-step:hover, .ik-step.on { background: color-mix(in srgb, var(--accent) 9%, transparent); border-left-color: var(--accent); }
+.ik-step:focus-visible { outline-offset: -2px; }
+.ik-panel[data-active] .ik-step:not(.on) { opacity: 0.4; }
+.ik-line { display: grid; grid-template-columns: 3ch minmax(0, 1fr) 12ch; column-gap: 16px; padding: 0 18px 0 10px; }
+.ik-ln { color: var(--muted); opacity: 0.55; text-align: right; user-select: none; }
+.ik-src { white-space: pre; color: var(--white); }
+.ik-src i { font-style: normal; color: var(--muted); }
+.ik-src b { font-weight: 600; color: var(--accent); }
+.ik-val { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); }
+.ik-step.on .ik-val { color: var(--white); }
+.ik-val.q1, .ik-val.q2, .ik-val.q3, .ik-step.on .ik-val.q1, .ik-step.on .ik-val.q2, .ik-step.on .ik-val.q3 { color: var(--c); }
+
+/* Plot column: the arm drawn in centimeters, with the obstacles and the planned path. */
+.ik-fig { grid-area: fig; margin: 0; padding: 12px 16px 16px; min-width: 0; }
+.ik-plot { display: block; width: 100%; height: auto; max-height: 460px; touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; }
+.ik-ground { stroke: var(--muted); stroke-width: 0.35; }
+.ik-obstacle { fill: url(#ik-hatch); stroke: var(--muted); stroke-width: 0.3; }
+.ik-hatch-line { stroke: var(--muted); stroke-width: 0.35; opacity: 0.45; }
+.ik-ghost { fill: none; stroke: var(--muted); stroke-width: 0.3; opacity: 0.2; transition: opacity 0.2s; }
+.ik-path { fill: none; stroke: var(--muted); stroke-width: 0.45; stroke-dasharray: 1.4 1.1; transition: stroke 0.2s; }
+.ik-path-done { fill: none; stroke: var(--white); stroke-width: 0.6; }
+.ik-link { stroke: var(--c); stroke-width: 1.5; stroke-linecap: round; transition: opacity 0.2s, stroke-width 0.2s; }
+.ik-joint { fill: var(--panel); stroke: var(--white); stroke-width: 0.45; }
+.ik-tip { fill: var(--white); stroke: var(--panel); stroke-width: 0.6; }
+/* A ping around the tip says "drag me" until the visitor first interacts. */
+.ik-tip-ring { fill: none; stroke: var(--white); stroke-width: 0.35; opacity: 0; transform-box: fill-box; transform-origin: center; animation: ik-ping 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+.ik-panel.is-touched .ik-tip-ring { animation: none; }
+@keyframes ik-ping { 0% { opacity: 0.7; transform: scale(1); } 100% { opacity: 0; transform: scale(2.6); } }
+.ik-label { font: 2.6px/1 var(--mono); fill: var(--muted); pointer-events: none; }
+.ik-layer .ik-label, .ik-label.ik-strong { fill: var(--white); }
+.ik-label.q1, .ik-label.q2, .ik-label.q3, .ik-label.leg { fill: var(--c); }
+.ik-label.ik-faint { fill: var(--muted); }
+/* Step overlays: hidden until the matching code step is hovered, focused, or tapped. */
+.ik-layer { opacity: 0; transition: opacity 0.25s; pointer-events: none; }
+.ik-layer.on { opacity: 1; }
+.ik-guide { fill: none; stroke: var(--white); stroke-width: 0.35; stroke-dasharray: 1 0.8; }
+.ik-ref { stroke: var(--muted); stroke-width: 0.3; stroke-dasharray: 0.8 0.8; }
+.ik-arc { fill: none; stroke: var(--white); stroke-width: 0.45; }
+.ik-arc.q1, .ik-arc.q2, .ik-arc.q3, .ik-arc.leg { stroke: var(--c); }
+.ik-arc.ik-thin { stroke-width: 0.3; stroke: var(--muted); }
+.ik-dim { fill: none; stroke: var(--white); stroke-width: 0.35; }
+.ik-guide-soft { stroke: var(--muted); stroke-width: 0.3; stroke-dasharray: 0.8 0.8; }
+.ik-vec { stroke: var(--white); stroke-width: 0.45; }
+.ik-arrowhead { fill: var(--white); }
+.ik-tri { fill: color-mix(in srgb, var(--white) 7%, transparent); }
+.ik-leg { stroke: var(--blue-soft); stroke-width: 0.55; }
+.ik-dashed { stroke-dasharray: 1 0.8; }
+.ik-leg-mark { fill: none; stroke: var(--blue-soft); stroke-width: 0.3; }
+/* While a step is traced, fade the parts of the arm it doesn't use. */
+.ik-panel[data-active="sample"] .ik-path { stroke: var(--white); }
+.ik-panel[data-active="sample"] .ik-link { opacity: 0.3; }
+.ik-panel[data-active="wrist"] .ik-link.q1, .ik-panel[data-active="wrist"] .ik-link.q2 { opacity: 0.3; }
+.ik-panel[data-active="wrist"] .ik-link.q3 { stroke-width: 2.2; }
+.ik-panel[data-active="triangle"] .ik-link.q3 { opacity: 0.3; }
+.ik-panel[data-active="export"] .ik-ghost { opacity: 0.5; }
+
+/* Derivation card: the math for the traced step. Panels share one grid cell so the card never changes height. */
+.ik-deriv { grid-area: deriv; display: grid; padding: 16px 18px 18px; min-width: 0; border-bottom: 1px solid var(--line); }
+.ik-d { grid-area: 1 / 1; min-width: 0; visibility: hidden; opacity: 0; }
+.ik-d.on { visibility: visible; opacity: 1; transition: opacity 0.18s; }
+.ik-d h5 { margin: 0 0 10px; font: 600 11px/1.3 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+.ik-eq { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 1.2ch; font: 0.8rem/1.75 var(--mono); color: var(--white); }
+.ik-n { color: var(--muted); }
+.ik-n b { color: var(--white); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ik-deriv var { font-style: normal; }
+.ik-deriv var[class] { color: var(--c); }
+.ik-why { margin: 12px 0 0; font-size: 0.9rem; line-height: 1.55; color: var(--muted); max-width: 72ch; }
+.ik-flow { margin: 10px 0 0; font: 0.8rem/1.6 var(--mono); color: var(--white); }
+
+/* Time-series strip: the three joint references over the 10 s move, with a playhead. */
+.ik-strip-wrap { margin-top: 10px; padding: 10px 12px 8px; border: 1px solid var(--line); background: var(--sunken); transition: border-color 0.2s, background-color 0.2s; }
+.ik-panel[data-active="export"] .ik-strip-wrap { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--sunken)); }
+.ik-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font: 10px/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.ik-legend i { display: inline-block; width: 14px; height: 2px; margin-right: 7px; vertical-align: middle; background: var(--c); }
+.ik-strip { display: block; width: 100%; height: 72px; margin-top: 8px; overflow: visible; }
+.ik-strip polyline { fill: none; stroke: var(--c); stroke-width: 1.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.ik-zero { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.ik-head-line { stroke: var(--white); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ik-axis { display: flex; justify-content: space-between; margin-top: 4px; font: 10px/1 var(--mono); color: var(--muted); }
+.ik-scrub { display: flex; align-items: center; gap: 12px; margin-top: 12px; font: 600 11px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.ik-scrub input { flex: 1; min-width: 0; accent-color: var(--accent); }
+.ik-fig figcaption { margin-top: 12px; }
+
+/* Without JavaScript, only the code listing shows. */
+html:not(.js) .ik-live { display: none; }
+/* Side by side once the code fits without scrolling; stacked (plot first) below that. */
+@media (min-width: 1280px) {
+  .js .ik-body { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-areas: "code fig" "deriv fig"; grid-template-rows: auto 1fr; }
+  .js .ik-code-wrap, .js .ik-deriv { border-right: 1px solid var(--line); }
+  .ik-deriv { border-top: 1px solid var(--line); border-bottom: 0; }
+}
+@media (max-width: 1279px) {
+  .ik-fig { border-bottom: 1px solid var(--line); }
+}
+/* Phones: wrap long code lines instead of scrolling, so the value column stays in view. */
+@media (max-width: 640px) {
+  .ik-head { padding-inline: 14px; }
+  .ik-fig { padding-inline: 12px; }
+  .ik-code { font-size: 0.72rem; line-height: 1.65; }
+  .ik-lines { min-width: 0; }
+  .ik-line { grid-template-columns: 2.5ch minmax(0, 1fr) auto; column-gap: 10px; padding-right: 12px; }
+  .ik-src { white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 4ch; text-indent: -4ch; } /* hanging indent for wrapped lines */
+  .ik-consts { padding-inline: 14px; }
+  .ik-deriv { padding-inline: 14px; }
+  .ik-eq { font-size: 0.74rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ik-tip-ring { animation: none; }
+  .ik-step, .ik-layer, .ik-btn, .ik-link, .ik-path, .ik-ghost, .ik-strip-wrap, .ik-d.on { transition: none; }
+}
+
 @media print {
   body { background: #fff; color: #000; }
   .sheet-index, .top-bar { display: none; }

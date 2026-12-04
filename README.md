@@ -12,7 +12,8 @@ Open `index.html` in a browser. To make a change, open the relevant file in a te
 | Expandable supporting content and deep links | `content-details.css`, `content-details.js` |
 | Homepage filtering, card generation, or animation | `script.js` |
 | Robotics final text, MATLAB snippets, figures, links, or future CAD embed | `robotics-final.html` |
-| Robotics final page layout | `robotics-final.css` |
+| Robotics final page layout and colors | `planar-blueprint.css` |
+| Robotics final IK explorer (Trajectory section) math and behavior | `planar-ik.js` |
 | HONG MK2 headings and walkthrough text | `hong-mk2.html` |
 | HONG MK2 images, videos, GitHub link, or software pipeline descriptions | `hong-mk2-config.js` |
 | HONG MK2 layout or walkthrough behavior | `hong-mk2.css` or `hong-mk2.js` |
@@ -28,6 +29,8 @@ Open `index.html` in a browser. To make a change, open the relevant file in a te
 ## Update the robotics final
 
 The manipulator page has five sections: Design (`overview`), Trajectory (`next-phase`), Control (`p-control`), Results (`joint-loads`), and Media (`recordings`). Edit the short summaries in `robotics-final.html`; equations, diagrams, response plots, and recordings live inside labeled `<details>` panels. Keep the panel and section IDs so saved links continue to work. The interactive assembly is at `cad-viewer`; its styling is in `cad-viewer.css`. The PI simulation is preserved in Media.
+
+The IK explorer in Trajectory (`ik-solver`) re-runs the IK loop from `TrajectoryPlanner.m` in the browser. Its code excerpt in `robotics-final.html` shows real line numbers from the full script in the `ik-script` panel below it, so if you edit the script, update both. The constants and path equation are at the top of `planar-ik.js`. Hovering a code step shows its geometry on the plot and its math in the card below the code. The card's text lives in `robotics-final.html` (sections `ik-d-sample` through `ik-d-export`); its `data-dv` numbers and the plot drawings come from `planar-ik.js`.
 
 On the homepage, the résumé preview is inside Experience & education, and the introduction video is inside About. Media paths still come from `config.js`.
 

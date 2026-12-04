@@ -23,6 +23,14 @@
   }, { rootMargin: "-45% 0px -45% 0px" });
   scenes.forEach((s) => spy.observe(s));
 
+  // Side-by-side text columns: record each one's height so the CSS can hold it at the middle of the screen.
+  if ("ResizeObserver" in window) {
+    const sizer = new ResizeObserver((entries) => entries.forEach((entry) => {
+      entry.target.style.setProperty("--lead-h", `${Math.round(entry.target.offsetHeight)}px`);
+    }));
+    document.querySelectorAll(".split > .lead-copy").forEach((el) => sizer.observe(el));
+  }
+
   // Fade-up reveal. Anything already in view on load is shown immediately.
   const items = [...document.querySelectorAll(".reveal")];
   if (reduce || !("IntersectionObserver" in window)) { items.forEach((el) => el.classList.add("in")); return; }

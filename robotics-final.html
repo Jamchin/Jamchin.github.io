@@ -102,17 +102,13 @@
     <!-- SHEET 02 · KINEMATICS -->
     <section class="scene" id="overview" data-sheet="2" aria-labelledby="overview-title">
       <div class="scene-inner">
-        <p class="eyebrow">Sheet 02 · Kinematics</p>
-        <h2 id="overview-title">Design</h2>
-        <div class="dimension" aria-hidden="true"></div>
         <div class="split">
           <div class="lead-copy reveal">
+            <p class="eyebrow">Sheet 02 · Kinematics</p>
+            <h2 id="overview-title">Design</h2>
+            <div class="dimension" aria-hidden="true"></div>
             <p>Three links (80, 50, and 15 cm) move a 10 cm sphere between fixed obstacles. The wrist points straight down at pickup and drop-off to reach into the gaps.</p>
-            <p>I used inverse kinematics to solve the two poses and checked them in Simscape.</p>
-            <p>Tip targets: (52.5, 5) cm for pickup and (82.5, 5) cm for drop-off. In <code>CalcQ.m</code>, I worked back to the wrist position and used the law of cosines to solve the shoulder and elbow angles.</p>
-            <pre><code>q1 = alpha + beta;
-q2 = theta2 - 180;
-q3 = angle_of_attack - q1 - q2;</code></pre>
+            <p>In <code>CalcQ.m</code>, I solved both poses with inverse kinematics, with tip targets at (52.5, 5) cm for pickup and (82.5, 5) cm for drop-off, and checked them in Simscape. The same solver runs along the whole path in Trajectory.</p>
           </div>
           <div class="reveal">
             <div class="fig-grid">
@@ -126,7 +122,7 @@ q3 = angle_of_attack - q1 - q2;</code></pre>
               </figure>
             </div>
             <p class="compare-note" style="margin-top:16px"><code>CoverTaskSpaces.m</code> sweeps the shoulder and elbow while adjusting the wrist so the joint angles sum to −90°.</p>
-            <details class="content-details" id="simscape"><summary>Initial Simscape model</summary>
+            <details class="content-details" id="simscape" open><summary>Initial Simscape model</summary>
               <div class="details-body">
                 <p>Rigid transforms position the obstacles. The arm branch connects the base, shoulder, elbow, and wrist; constant-angle inputs set the initial poses.</p>
                 <figure>
@@ -140,32 +136,223 @@ q3 = angle_of_attack - q1 - q2;</code></pre>
       </div>
     </section>
 
-    <!-- SHEET 03 · TRAJECTORY -->
+    <!-- SHEET 03 · TRAJECTORY: the planned path, then the IK loop that turns it into joint angles. -->
     <section class="scene" id="next-phase" data-sheet="3" aria-labelledby="next-phase-title">
       <div class="scene-inner">
-        <p class="eyebrow">Sheet 03 · Path planning</p>
-        <h2 id="next-phase-title">Trajectory</h2>
-        <div class="dimension" aria-hidden="true"></div>
         <div class="split">
           <div class="lead-copy reveal">
-            <p>I designed the path in Desmos, sampled 1,000 points in MATLAB, and converted each point into joint angles. Time-series inputs then drive the Simscape model between x = 52.5 and 82.5 cm.</p>
-            <p>Implemented in <code>TrajectoryPlanner.m</code>, with positions in centimeters:</p>
+            <p class="eyebrow">Sheet 03 · Path planning</p>
+            <h2 id="next-phase-title">Trajectory&nbsp;/ IK&nbsp;Algo</h2>
+            <div class="dimension" aria-hidden="true"></div>
+            <p>I designed the path in Desmos and sampled 1,000 points along it in <code>TrajectoryPlanner.m</code>, from x = 52.5 to 82.5 cm:</p>
             <pre><code>N = 1000;
 x = linspace(52.5, 82.5, N);
 y = 28 - (x - 67.5).^6 / 495244.565217 + 10.5;</code></pre>
+            <p>At each point, I step back 15 cm from the tip to the wrist, solve the shoulder–elbow triangle with the law of cosines, and set the wrist so the tip points straight down. The three angle lists become time series that drive the Simscape model and later serve as the controllers' references.</p>
           </div>
           <div class="reveal">
-            <div class="fig-grid">
-              <figure>
-                <div class="plate"><a href="assets/planar/report-p1-2.jpg"><img src="assets/planar/report-p1-2.jpg" loading="lazy" alt="MATLAB visualization of the planned arm motion."></a></div>
-                <figcaption><b>FIG 3.1</b>MATLAB visualization of the planned arm motion.</figcaption>
-              </figure>
-              <figure>
-                <div class="plate"><a href="assets/planar/report-p1-3.png"><img src="assets/planar/report-p1-3.png" loading="lazy" alt="Trajectory designed in Desmos."></a></div>
-                <figcaption><b>FIG 3.2</b>Trajectory designed in Desmos.</figcaption>
+            <figure>
+              <div class="plate"><a href="assets/planar/report-p1-3.png"><img src="assets/planar/report-p1-3.png" loading="lazy" alt="Trajectory designed in Desmos."></a></div>
+              <figcaption><b>FIG 3.1</b>Trajectory designed in Desmos.</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <!-- IK explorer: the loop from TrajectoryPlanner.m, re-run live in the browser by planar-ik.js.
+             Each code line's value column fills in from the script; line numbers match the full script below. -->
+        <div class="ik-block reveal" id="ik-solver">
+          <h3 id="ik-title">From path to joint angles</h3>
+
+          <div class="ik-panel" data-ik role="group" aria-labelledby="ik-title">
+            <div class="ik-head">
+              <h4>IK loop <span>· TrajectoryPlanner.m</span></h4>
+              <div class="ik-transport ik-live">
+                <output data-ik-time aria-live="off">t = 0.00 s</output>
+                <button class="ik-btn" type="button" data-ik-play aria-pressed="false">Play</button>
+              </div>
+            </div>
+
+            <div class="ik-body">
+              <div class="ik-code-wrap">
+                <p class="ik-consts">l1 = 80 · l2 = 50 · l3 = 15 cm · angle_of_attack = −90°</p>
+                <div class="ik-code">
+                  <div class="ik-lines">
+                    <div class="ik-step" data-step="sample" tabindex="0" role="button" aria-pressed="false" aria-describedby="ik-d-sample" aria-label="Trace step 1: take the next point on the path">
+                      <div class="ik-line"><span class="ik-ln">40</span><span class="ik-src"><b>for</b> i = 1:N</span><span class="ik-val" data-v="i"></span></div>
+                      <div class="ik-line"><span class="ik-ln">41</span><span class="ik-src">  EE = [x(i), y(i), 0];</span><span class="ik-val" data-v="ee"></span></div>
+                    </div>
+                    <div class="ik-step" data-step="wrist" tabindex="0" role="button" aria-pressed="false" aria-describedby="ik-d-wrist" aria-label="Trace step 2: back off from the tip to the wrist">
+                      <div class="ik-line"><span class="ik-ln">43</span><span class="ik-src"><i>  % Work back from the end effector to the wrist</i></span><span class="ik-val"></span></div>
+                      <div class="ik-line"><span class="ik-ln">44</span><span class="ik-src">  Px = EE(1) - l3*cosd(angle_of_attack);</span><span class="ik-val" data-v="px"></span></div>
+                      <div class="ik-line"><span class="ik-ln">45</span><span class="ik-src">  Py = EE(2) - l3*sind(angle_of_attack);</span><span class="ik-val" data-v="py"></span></div>
+                    </div>
+                    <div class="ik-step" data-step="triangle" tabindex="0" role="button" aria-pressed="false" aria-describedby="ik-d-triangle" aria-label="Trace step 3: solve the shoulder and elbow triangle">
+                      <div class="ik-line"><span class="ik-ln">46</span><span class="ik-src">  ell = hypot(Px, Py);</span><span class="ik-val" data-v="ell"></span></div>
+                      <div class="ik-line"><span class="ik-ln">48</span><span class="ik-src">  theta2 = acosd((l1^2 + l2^2 - ell^2) / (2*l1*l2));</span><span class="ik-val" data-v="theta2"></span></div>
+                      <div class="ik-line"><span class="ik-ln">49</span><span class="ik-src">  beta = acosd((l1^2 + ell^2 - l2^2) / (2*l1*ell));</span><span class="ik-val" data-v="beta"></span></div>
+                      <div class="ik-line"><span class="ik-ln">50</span><span class="ik-src">  alpha = atan2d(Py, Px);</span><span class="ik-val" data-v="alpha"></span></div>
+                    </div>
+                    <div class="ik-step" data-step="angles" tabindex="0" role="button" aria-pressed="false" aria-describedby="ik-d-angles" aria-label="Trace step 4: turn the triangle into joint angles">
+                      <div class="ik-line"><span class="ik-ln">53</span><span class="ik-src">  q1 = alpha + beta;</span><span class="ik-val q1" data-v="q1"></span></div>
+                      <div class="ik-line"><span class="ik-ln">54</span><span class="ik-src">  q2 = theta2 - 180;</span><span class="ik-val q2" data-v="q2"></span></div>
+                      <div class="ik-line"><span class="ik-ln">55</span><span class="ik-src">  q3 = angle_of_attack - q1 - q2;</span><span class="ik-val q3" data-v="q3"></span></div>
+                    </div>
+                    <div class="ik-step" data-step="export" tabindex="0" role="button" aria-pressed="false" aria-describedby="ik-d-export" aria-label="Trace step 5: store the angles and export them as time series">
+                      <div class="ik-line"><span class="ik-ln">58</span><span class="ik-src">  q1_values(i) = q1;</span><span class="ik-val" data-v="store"></span></div>
+                      <div class="ik-line"><span class="ik-ln">59</span><span class="ik-src">  q2_values(i) = q2;</span><span class="ik-val"></span></div>
+                      <div class="ik-line"><span class="ik-ln">60</span><span class="ik-src">  q3_values(i) = q3;</span><span class="ik-val"></span></div>
+                      <div class="ik-line"><span class="ik-ln">73</span><span class="ik-src"><b>end</b></span><span class="ik-val"></span></div>
+                      <div class="ik-line"><span class="ik-ln">77</span><span class="ik-src">joint1 = timeseries(q1_values, t);</span><span class="ik-val">→ Simscape</span></div>
+                      <div class="ik-line"><span class="ik-ln">78</span><span class="ik-src">joint2 = timeseries(q2_values, t);</span><span class="ik-val"></span></div>
+                      <div class="ik-line"><span class="ik-ln">79</span><span class="ik-src">joint3 = timeseries(q3_values, t);</span><span class="ik-val"></span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Derivation card: one panel per code step, plus a default. All panels share one grid cell, so the card
+                   keeps the height of the tallest one and nothing below it moves while you hover. [data-dv] spans are
+                   filled with the current point's numbers by planar-ik.js. -->
+              <div class="ik-deriv ik-live" data-ik-deriv>
+                <section class="ik-d on" data-d="none">
+                  <h5>Why the code works</h5>
+                  <p class="ik-why">Hover or tap a step in the code. The plot draws that step's geometry, and this panel shows the math with the current point's numbers.</p>
+                  <p class="ik-flow">EE → wrist P → triangle (<var class="l1">l1</var>, <var class="l2">l2</var>, <var>ℓ</var>) → <var class="q1">q1</var>, <var class="q2">q2</var>, <var class="q3">q3</var> → timeseries</p>
+                </section>
+                <section class="ik-d" data-d="sample" id="ik-d-sample">
+                  <h5>1 · Sample the path</h5>
+                  <div class="ik-eq"><span>x(i) = 52.5 + 30·(i − 1) / 999</span><span class="ik-n">= <b data-dv="x"></b> cm</span></div>
+                  <div class="ik-eq"><span>y = (28 + 10.5) − (x − 67.5)⁶ / 495244.565</span><span class="ik-n">= 38.5 − <span data-dv="drop"></span> = <b data-dv="y"></b> cm</span></div>
+                  <div class="ik-eq"><span>495244.565 = 15⁶ / 23</span><span class="ik-n">→ at x = 67.5 ± 15, the tip sits 23 cm lower, at 15.5 cm</span></div>
+                  <p class="ik-why">A sixth-power curve stays nearly flat across the top and turns steep at the ends, so the sphere lifts almost straight up out of the first gap, clears the middle obstacle, and drops almost straight into the second.</p>
+                </section>
+                <section class="ik-d" data-d="wrist" id="ik-d-wrist">
+                  <h5>2 · Back off to the wrist</h5>
+                  <div class="ik-eq"><span>P = EE − <var class="l3">l3</var>·(cos φ, sin φ)</span><span class="ik-n">φ = angle_of_attack = −90°</span></div>
+                  <div class="ik-eq"><span>(cos φ, sin φ) = (0, −1)</span><span class="ik-n">⇒ P = (x, y + 15)</span></div>
+                  <div class="ik-eq"><span>P = (<var class="leg">Px</var>, <var class="leg">Py</var>)</span><span class="ik-n">= (<b data-dv="px"></b>, <b data-dv="py"></b>) cm</span></div>
+                  <p class="ik-why">Fixing the tool angle puts the wrist exactly 15 cm above the tip. Once P is known, link 3 drops out, leaving a two-link problem: reach P with <var class="l1">l1</var> and <var class="l2">l2</var>.</p>
+                </section>
+                <section class="ik-d" data-d="triangle" id="ik-d-triangle">
+                  <h5>3 · Solve the triangle</h5>
+                  <div class="ik-eq"><span><var>ℓ</var> = √(<var class="leg">Px</var>² + <var class="leg">Py</var>²)</span><span class="ik-n">= √(<span data-dv="px"></span>² + <span data-dv="py"></span>²) = <b data-dv="ell"></b></span></div>
+                  <div class="ik-eq"><span><var>ℓ</var>² = <var class="l1">l1</var>² + <var class="l2">l2</var>² − 2·<var class="l1">l1</var>·<var class="l2">l2</var>·cos θ2</span><span class="ik-n">⇒ θ2 = acos(<span data-dv="cth"></span>) = <b data-dv="th2"></b></span></div>
+                  <div class="ik-eq"><span><var class="l2">l2</var>² = <var class="l1">l1</var>² + <var>ℓ</var>² − 2·<var class="l1">l1</var>·<var>ℓ</var>·cos β</span><span class="ik-n">⇒ β = acos(<span data-dv="cbe"></span>) = <b data-dv="be"></b></span></div>
+                  <div class="ik-eq"><span><var class="leg">α</var> = atan2(<var class="leg">Py</var>, <var class="leg">Px</var>)</span><span class="ik-n">= <b data-dv="al"></b></span></div>
+                  <p class="ik-why">The shoulder, elbow, and wrist form a triangle whose three sides are known (80, 50, and <var>ℓ</var>), so the law of cosines gives its angles: θ2 at the elbow and β at the shoulder. α is the direction from the shoulder to the wrist.</p>
+                </section>
+                <section class="ik-d" data-d="angles" id="ik-d-angles">
+                  <h5>4 · Convert to joint angles</h5>
+                  <div class="ik-eq"><span><var class="q1">q1</var> = α + β</span><span class="ik-n">= <span data-dv="al"></span> + <span data-dv="be"></span> = <b data-dv="q1"></b></span></div>
+                  <div class="ik-eq"><span><var class="q2">q2</var> = θ2 − 180°</span><span class="ik-n">= <span data-dv="th2"></span> − 180° = <b data-dv="q2"></b></span></div>
+                  <div class="ik-eq"><span><var class="q3">q3</var> = φ − <var class="q1">q1</var> − <var class="q2">q2</var></span><span class="ik-n">= −90° − <span data-dv="q1"></span> − (<span data-dv="q2"></span>) = <b data-dv="q3"></b></span></div>
+                  <p class="ik-why">Each joint angle is measured from the previous link. α + β puts the elbow above the line to the wrist; α − β would put it below. Link 2 turns clockwise off link 1's line by 180° − θ2, so q2 = θ2 − 180°. The three angles add up to the tool angle, so q3 is whatever keeps the tip pointing down.</p>
+                </section>
+                <section class="ik-d" data-d="export" id="ik-d-export">
+                  <h5>5 · Store and export</h5>
+                  <div class="ik-eq"><span>t(i) = 10·(i − 1) / 999</span><span class="ik-n">= <b data-dv="t"></b> s, one sample every 0.010 s</span></div>
+                  <div class="ik-eq"><span>q_values(i) ← (<var class="q1">q1</var>, <var class="q2">q2</var>, <var class="q3">q3</var>)</span><span class="ik-n">= (<span data-dv="q1"></span>, <span data-dv="q2"></span>, <span data-dv="q3"></span>)</span></div>
+                  <div class="ik-eq"><span>|FK(q) − EE|</span><span class="ik-n">= <b data-dv="fk"></b> cm</span></div>
+                  <p class="ik-why"><code>timeseries</code> pairs each angle list with t, so Simscape can drive each joint through the 10 s move. Running the angles back through forward kinematics, as the script's plot does, lands on the path point.</p>
+                </section>
+              </div>
+
+              <figure class="ik-fig ik-live">
+                <svg class="ik-plot" data-ik-plot viewBox="-14 -93 128 101" role="img" aria-label="The arm solved for the selected path point, between the three obstacles"></svg>
+                <div class="ik-strip-wrap">
+                  <div class="ik-legend" aria-hidden="true"><span class="q1"><i></i>joint1 · q1</span><span class="q2"><i></i>joint2 · q2</span><span class="q3"><i></i>joint3 · q3</span></div>
+                  <svg class="ik-strip" data-ik-strip viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+                  <div class="ik-axis" aria-hidden="true"><span>0 s</span><span>10 s</span></div>
+                </div>
+                <label class="ik-scrub"><span>Time</span><input type="range" min="0" max="999" step="1" value="0" data-ik-scrub></label>
+                <figcaption><b>FIG 3.2</b>Drag along the path or scrub the time. Hover or tap a step in the code to see its geometry and math.</figcaption>
               </figure>
             </div>
           </div>
+
+          <details class="content-details" id="ik-script"><summary>Full MATLAB script · TrajectoryPlanner.m</summary>
+            <div class="details-body">
+<pre><code>%% Project Part 2
+% This file takes in the curve that I came up with in desmos (y = ...)
+% which describes end effector position
+%
+
+clear
+clc
+
+
+N = 1000; % number of data points
+x = linspace(52.5, 82.5, N); % x-axis
+y = 28 - (x - 67.5).^6 / 495244.565217 +10.5; % Corresponding y axis values
+t = linspace(0, 10, N)';
+
+%Each is a list of size n containing zeros
+q1_values = zeros(N, 1);
+q2_values = zeros(N, 1);
+q3_values = zeros(N, 1);
+
+%Setup Values
+l1 = 80;
+l2 = 50;
+l3 = 15;
+angle_of_attack = -90;
+
+%Graph Setup
+figure(3)
+    clf
+    hold on
+    axis equal
+    grid on
+    xlabel('x (cm)')
+    ylabel('y (cm)')
+
+    rectangle('Position', [30 0 15 15], 'EdgeColor', [0.5 0 0]);
+    rectangle('Position', [60 0 15 15], 'EdgeColor', [0.5 0 0]);
+    rectangle('Position', [90 0 15 15], 'EdgeColor', [0.5 0 0]);
+
+%loop through each data point and perform IK
+for i = 1:N
+    EE = [x(i), y(i), 0];
+
+    % Work back from the end effector to the wrist
+    Px = EE(1) - l3*cosd(angle_of_attack);
+    Py = EE(2) - l3*sind(angle_of_attack);
+    ell = hypot(Px, Py);
+
+    theta2 = acosd((l1^2 + l2^2 - ell^2) / (2*l1*l2));
+    beta = acosd((l1^2 + ell^2 - l2^2) / (2*l1*ell));
+    alpha = atan2d(Py, Px);
+
+    % Joint angles at this trajectory point, in degrees
+    q1 = alpha + beta;
+    q2 = theta2 - 180;
+    q3 = angle_of_attack - q1 - q2;
+
+    % Save this pose at the index corresponding to t(i)
+    q1_values(i) = q1;
+    q2_values(i) = q2;
+    q3_values(i) = q3;
+
+    % Plot the arm
+    x1 = l1*cosd(q1);
+    y1 = l1*sind(q1);
+
+    x2 = x1 + l2*cosd(q1 + q2);
+    y2 = y1 + l2*sind(q1 + q2);
+
+    x3 = x2 + l3*cosd(q1 + q2 + q3);
+    y3 = y2 + l3*sind(q1 + q2 + q3);
+
+    plot([0, x1, x2, x3], [0, y1, y2, y3], '-o', 'Color', [0 0.5 1])
+end
+hold off
+
+%Convert the angles into a timeseries so that I can use them in simscape
+joint1 = timeseries(q1_values, t);
+joint2 = timeseries(q2_values, t);
+joint3 = timeseries(q3_values, t);</code></pre>
+            </div>
+          </details>
         </div>
       </div>
     </section>
@@ -173,14 +360,13 @@ y = 28 - (x - 67.5).^6 / 495244.565217 + 10.5;</code></pre>
     <!-- SHEET 04 · CONTROL: P and PI plots side by side. -->
     <section class="scene" id="p-control" data-sheet="4" aria-labelledby="p-control-title">
       <div class="scene-inner">
-        <p class="eyebrow">Sheet 04 · Feedback</p>
-        <h2 id="p-control-title">Control</h2>
-        <div class="dimension" aria-hidden="true"></div>
         <div class="split">
           <div class="lead-copy reveal">
-            <p>I replaced prescribed joint motion with motor models and position feedback. P control followed the commanded motion but left tracking error, so I added integral feedback using a PID block set to PI.</p>
-            <p>The proportional gains stayed the same while I tuned the integral term. The report includes response plots, but no numerical P-versus-PI error comparison.</p>
-            <p class="compare-note">Some plots use different axis scales, so these comparisons are qualitative.</p>
+            <p class="eyebrow">Sheet 04 · Feedback</p>
+            <h2 id="p-control-title">Control</h2>
+            <div class="dimension" aria-hidden="true"></div>
+            <p>I replaced prescribed joint motion with motor models and position feedback, tracking the joint angles from the trajectory. P control followed the commanded motion but left tracking error, so I added integral feedback with a PID block set to PI, keeping the proportional gains the same.</p>
+            <p class="compare-note">Some plots use different axis scales, so this comparison is qualitative.</p>
           </div>
           <div class="reveal" id="pi-control">
             <div class="compare" role="group" aria-label="Actual joint position under P and PI control">
@@ -210,16 +396,6 @@ y = 28 - (x - 67.5).^6 / 495244.565217 + 10.5;</code></pre>
                 <figure><div class="plate"><a href="assets/planar/report-p6-1.png"><img src="assets/planar/report-p6-1.png" loading="lazy" alt="PI feedback implementation using the PID block configured for proportional and integral control."></a></div><figcaption><b>FIG 4.4</b>PI feedback implementation using the PID block configured for proportional and integral control.</figcaption></figure>
               </div>
             </details>
-            <details class="content-details"><summary>Desired joint positions (reference)</summary>
-              <div class="details-body">
-                <p>The wrist reference is plotted in MATLAB.</p>
-                <div class="fig-grid">
-                  <figure><div class="plate"><a href="assets/planar/report-p4-3.png"><img src="assets/planar/report-p4-3.png" loading="lazy" alt="Shoulder: desired position."></a></div><figcaption><b>REF</b>Shoulder: desired position.</figcaption></figure>
-                  <figure><div class="plate"><a href="assets/planar/report-p5-1.png"><img src="assets/planar/report-p5-1.png" loading="lazy" alt="Elbow: desired position."></a></div><figcaption><b>REF</b>Elbow: desired position.</figcaption></figure>
-                  <figure><div class="plate"><a href="assets/planar/report-p5-3.png"><img src="assets/planar/report-p5-3.png" loading="lazy" alt="Wrist: desired position."></a></div><figcaption><b>REF</b>Wrist: desired position.</figcaption></figure>
-                </div>
-              </div>
-            </details>
           </div>
         </div>
       </div>
@@ -231,35 +407,39 @@ y = 28 - (x - 67.5).^6 / 495244.565217 + 10.5;</code></pre>
         <p class="eyebrow">Sheet 05 · Loads</p>
         <h2 id="joint-loads-title">Results</h2>
         <div class="dimension" aria-hidden="true"></div>
-        <p class="reveal">With the density set to that of PLA 1.24 g/cm³, the shoulder carried the highest reported peak torque and mechanical power. These loads were measured with the prescribed joint trajectories.</p>
+        <p class="reveal">With the density set to that of PLA (1.24 g/cm³), the shoulder carried the highest peak torque and mechanical power. These loads were measured with the prescribed joint trajectories.</p>
         <div class="stat-row reveal">
           <div class="stat"><small>Shoulder peak torque</small><b>578.1<i>N·m</i></b><em>Highest of the three joints</em></div>
           <div class="stat"><small>Shoulder peak power</small><b>14.98<i>W</i></b><em>Elbow 4.68 W · Wrist 0.14 W</em></div>
           <div class="stat"><small>Wrist peak torque</small><b>6.59<i>N·m</i></b><em>Lightest load in the chain</em></div>
         </div>
-        <div class="table-scroll reveal"><table><caption>Reported mechanical loads for the planned trajectory</caption><thead><tr><th scope="col">Joint</th><th scope="col">Peak torque (N·m)</th><th scope="col">Peak power (W)</th><th scope="col">Average power (W)</th></tr></thead><tbody>
-          <tr><th scope="row">Shoulder</th><td>578.1191</td><td>14.9832</td><td>−1.4928</td></tr>
-          <tr><th scope="row">Elbow</th><td>154.4242</td><td>4.68012</td><td>1.1707</td></tr>
-          <tr><th scope="row">Wrist</th><td>6.5937</td><td>0.14098</td><td>−4.0726 × 10⁻⁴</td></tr>
-        </tbody></table></div>
-        <p class="compare-note">Signed power values are preserved from the simulation.</p>
-        <div class="fig-grid reveal">
-          <figure><div class="plate"><a href="assets/planar/report-p2-4.png"><img src="assets/planar/report-p2-4.png" loading="lazy" alt="Shoulder mechanical power."></a></div><figcaption><b>FIG 5.1</b>Shoulder mechanical power.</figcaption></figure>
-          <figure><div class="plate"><a href="assets/planar/report-p2-3.png"><img src="assets/planar/report-p2-3.png" loading="lazy" alt="Elbow mechanical power."></a></div><figcaption><b>FIG 5.2</b>Elbow mechanical power.</figcaption></figure>
-          <figure><div class="plate"><a href="assets/planar/report-p2-2.png"><img src="assets/planar/report-p2-2.png" loading="lazy" alt="Wrist mechanical power."></a></div><figcaption><b>FIG 5.3</b>Wrist mechanical power.</figcaption></figure>
-        </div>
+        <details class="content-details reveal"><summary>Load table and power plots</summary>
+          <div class="details-body">
+            <div class="table-scroll"><table><caption>Reported mechanical loads for the planned trajectory</caption><thead><tr><th scope="col">Joint</th><th scope="col">Peak torque (N·m)</th><th scope="col">Peak power (W)</th><th scope="col">Average power (W)</th></tr></thead><tbody>
+              <tr><th scope="row">Shoulder</th><td>578.1191</td><td>14.9832</td><td>−1.4928</td></tr>
+              <tr><th scope="row">Elbow</th><td>154.4242</td><td>4.68012</td><td>1.1707</td></tr>
+              <tr><th scope="row">Wrist</th><td>6.5937</td><td>0.14098</td><td>−4.0726 × 10⁻⁴</td></tr>
+            </tbody></table></div>
+            <p class="compare-note">Signed power values are preserved from the simulation.</p>
+            <div class="fig-grid">
+              <figure><div class="plate"><a href="assets/planar/report-p2-4.png"><img src="assets/planar/report-p2-4.png" loading="lazy" alt="Shoulder mechanical power."></a></div><figcaption><b>FIG 5.1</b>Shoulder mechanical power.</figcaption></figure>
+              <figure><div class="plate"><a href="assets/planar/report-p2-3.png"><img src="assets/planar/report-p2-3.png" loading="lazy" alt="Elbow mechanical power."></a></div><figcaption><b>FIG 5.2</b>Elbow mechanical power.</figcaption></figure>
+              <figure><div class="plate"><a href="assets/planar/report-p2-2.png"><img src="assets/planar/report-p2-2.png" loading="lazy" alt="Wrist mechanical power."></a></div><figcaption><b>FIG 5.3</b>Wrist mechanical power.</figcaption></figure>
+            </div>
+          </div>
+        </details>
       </div>
     </section>
 
     <!-- SHEET 06 · MEDIA -->
     <section class="scene" id="recordings" data-sheet="6" aria-labelledby="recordings-title">
       <div class="scene-inner">
-        <p class="eyebrow">Sheet 06 · Media</p>
-        <h2 id="recordings-title">Media &amp; report</h2>
-        <div class="dimension" aria-hidden="true"></div>
         <div class="split">
           <div class="lead-copy reveal">
-            <p>Additional simulation views, recordings, and the full project write-up.</p>
+            <p class="eyebrow">Sheet 06 · Media</p>
+            <h2 id="recordings-title">Media &amp; report</h2>
+            <div class="dimension" aria-hidden="true"></div>
+            <p>Simulation views, recordings, and the full project write-up.</p>
             <div class="hero-links">
               <a href="assets/planar/project-part-2.pdf" download>Download Part 2 report</a>
             </div>
@@ -269,26 +449,15 @@ y = 28 - (x - 67.5).^6 / 495244.565217 + 10.5;</code></pre>
               <div class="plate"><img src="assets/planar/pi-control-side.gif" width="400" height="273" loading="lazy" alt="Planar arm moving between obstacles with PI feedback control"></div>
               <figcaption><b>SIM</b>The arm running with PI feedback control.</figcaption>
             </figure>
-            <details class="content-details"><summary>P-control animations</summary>
+            <details class="content-details"><summary>P-control animations and recordings</summary>
               <div class="details-body">
                 <div class="fig-grid">
                   <figure><div class="plate"><a href="assets/planar/p-control-isometric.gif"><img src="assets/planar/p-control-isometric.gif" loading="lazy" alt="P-control simulation, isometric view."></a></div><figcaption><b>ISO</b>P-control simulation, isometric view.</figcaption></figure>
                   <figure><div class="plate"><a href="assets/planar/p-control-side.gif"><img src="assets/planar/p-control-side.gif" loading="lazy" alt="P-control simulation, side view."></a></div><figcaption><b>SIDE</b>P-control simulation, side view.</figcaption></figure>
-                </div>
-              </div>
-            </details>
-            <details class="content-details"><summary>Simulation recordings</summary>
-              <div class="details-body">
-                <div class="fig-grid">
                   <figure><div class="plate"><video controls playsinline preload="none" poster="assets/planar/report-p2-1.png"><source src="assets/planar/model-recording.mp4" type="video/mp4"></video></div><figcaption>Multibody Explorer recording · <a href="assets/planar/model-recording.mp4" download>Download video</a></figcaption></figure>
                   <figure><div class="plate"><video controls playsinline preload="none" poster="assets/planar/report-p2-1.png"><source src="assets/planar/p-control-right.mp4" type="video/mp4"></video></div><figcaption>P-controller right-view recording · <a href="assets/planar/p-control-right.mp4" download>Download video</a></figcaption></figure>
                   <figure><div class="plate"><video controls playsinline preload="none" poster="assets/planar/report-p2-1.png"><source src="assets/planar/p-control-recording.mp4" type="video/mp4"></video></div><figcaption>Additional controller simulation recording · <a href="assets/planar/p-control-recording.mp4" download>Download video</a></figcaption></figure>
                 </div>
-              </div>
-            </details>
-            <details class="content-details"><summary>Full model screenshot</summary>
-              <div class="details-body">
-                <figure><div class="plate"><a href="assets/planar/model-view.png"><img src="assets/planar/model-view.png" loading="lazy" alt="Full Multibody Explorer view of the arm and obstacle layout."></a></div><figcaption><b>MODEL</b>Full Multibody Explorer view of the arm and obstacle layout.</figcaption></figure>
               </div>
             </details>
           </div>
@@ -311,6 +480,7 @@ y = 28 - (x - 67.5).^6 / 495244.565217 + 10.5;</code></pre>
   </main>
   <script src="content-details.js" defer></script>
   <script src="planar-blueprint.js" defer></script>
+  <script src="planar-ik.js" defer></script>
   <script src="assets/planar/cad/viewer.bundle.js" defer></script>
 </body>
 </html>
