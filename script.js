@@ -53,18 +53,24 @@ SITE.projects.forEach((project, index) => {
     element("span", "card-status", project.url ? "↗" : "CASE STUDY\nCOMING SOON"),
   );
   const category = element("p", "category", project.category);
-  // Eye + view count, filled in by engage.js once views are set up (engage-config.js).
-  if (project.id) {
-    const views = element("span", "card-views");
-    views.dataset.engageViews = project.id;
-    views.hidden = true;
-    category.append(views);
-    // Pages on this site count their own visits; projects hosted elsewhere count a view when opened here.
-    if (project.url && /^[a-z]+:/i.test(project.url)) link.dataset.engageOpen = project.id;
-  }
   info.append(category, titleRow, element("p", "", project.description));
   link.append(media, info);
   card.append(link);
+  // Views, likes and the comment preview: a project's id is all it needs. engage.js fills
+  // these in once engage-config.js is set up; until then they stay hidden.
+  if (project.id) {
+    const stats = element("span", "card-stats");
+    stats.dataset.engageStats = project.id;
+    stats.hidden = true;
+    category.append(stats);
+    // Kept outside the card's link so its own links (to comments.html) work.
+    const talk = element("footer", "card-talk");
+    talk.dataset.engageTalk = project.id;
+    talk.hidden = true;
+    card.append(talk);
+    // Pages on this site count their own visits; projects hosted elsewhere count a view when opened here.
+    if (project.url && /^[a-z]+:/i.test(project.url)) link.dataset.engageOpen = project.id;
+  }
   projectGrid.append(card);
 });
 

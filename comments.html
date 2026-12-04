@@ -9,8 +9,8 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="engage.css">
-  <!-- All comments for one project: comments.html?project=<id from config.js>.
-       Add &author to the address to show the author sign-in. -->
+  <!-- One page serves every project: comments.html?project=<id from config.js>.
+       Nothing to add here for a new project. Add &author to the address to show the author sign-in. -->
   <script src="config.js" defer></script>
   <script src="engage-config.js" defer></script>
   <script src="comments-page.js" defer></script>
@@ -24,6 +24,9 @@
     </div>
     <p class="eyebrow">All comments</p>
     <h1 data-project-title>Project</h1>
+    <p class="engage-page-links" data-project-links hidden></p>
+    <!-- Views and the like button; the project comes from ?project= in the address. -->
+    <div class="engage-bar" data-engage-bar="" hidden></div>
     <p class="engage-page-intro">Add your name, or post as Anonymous. Upvote the comments you find useful.</p>
     <div class="engage-comments" data-engage-comments="" data-mode="all" hidden></div>
     <p data-engage-fallback>Comments open soon.</p>

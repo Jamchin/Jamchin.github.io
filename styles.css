@@ -474,6 +474,8 @@ main {
 }
 .project-card {
   --accent: var(--coral);
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -492,7 +494,7 @@ main {
 .project-card > a,
 .project-card > div {
   display: block;
-  height: 100%;
+  flex: 1 1 auto;
 }
 .project-media {
   height: 245px;

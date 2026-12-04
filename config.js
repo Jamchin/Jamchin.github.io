@@ -17,7 +17,9 @@ const SITE = {
   // image is the card photo. url can be a local HTML file or an external link.
   // Blank URL disables navigation. No fake links, popups, or page jumps.
   // accent may be "coral", "blue", "lime", or "amber" (defined in styles.css).
-  // id: lowercase letters, numbers and dashes. Views, likes and comments are stored under it.
+  // id: lowercase letters, numbers and dashes. Views, likes and comments are stored under it,
+  // and it's all a card needs to get its counts, a comment preview, and its own comments page
+  // (comments.html?project=<id>). Leave id out for a card with none of these.
   projects: [
     {
       id: "planar-manipulator", // Keeps its view count, likes and comments. Don't change it once live.

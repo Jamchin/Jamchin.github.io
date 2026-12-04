@@ -4,7 +4,8 @@
    the blueprint project page and comments.html. Fallbacks are the portfolio palette.
    ============================================================================ */
 .engage-bar,
-.card-views,
+.card-stats,
+.card-talk,
 .engage-comments,
 .engage-page {
   --e-accent: var(--accent, var(--coral, #fa7e61));
@@ -19,7 +20,8 @@
   --e-radius: min(var(--radius, 8px), 10px);
 }
 .engage-bar[hidden],
-.card-views[hidden],
+.card-stats[hidden],
+.card-talk[hidden],
 .engage-comments[hidden],
 .engage-comments [hidden] {
   display: none !important;
@@ -90,23 +92,98 @@
   fill: color-mix(in srgb, currentColor 30%, transparent);
 }
 
-/* Homepage cards: eye + count at the end of the category line. */
+/* Homepage cards: views and likes at the end of the category line. */
 .project-info .category {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
-.card-views {
+.card-stats {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 12px;
   color: var(--e-muted);
   white-space: nowrap;
 }
-.card-views .engage-icon svg {
+.card-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.card-stats .engage-icon svg {
   width: 14px;
   height: 14px;
+}
+
+/* Homepage cards: top comment and links to comments.html, under the card's link. */
+.card-talk {
+  display: grid;
+  gap: 8px;
+  margin: 0 24px;
+  padding: 16px 0 20px;
+  border-top: 1px dashed var(--e-line);
+  color: var(--e-text);
+}
+.card-talk p {
+  margin: 0;
+}
+.card-talk-label {
+  color: var(--e-muted);
+  font: 10px/1.4 var(--e-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.card-talk-quote,
+.card-talk-empty {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.card-talk-quote {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.card-talk-quote::before {
+  content: "“";
+}
+.card-talk-quote::after {
+  content: "”";
+}
+.card-talk-empty {
+  color: var(--e-muted);
+}
+.card-talk-by {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--e-muted);
+  font-size: 12px;
+}
+.card-talk-by b {
+  color: var(--e-text);
+  font-weight: 600;
+}
+.card-talk-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-top: 2px !important;
+  font: 11px/1.4 var(--e-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.card-talk-links a {
+  color: var(--e-accent);
+  text-underline-offset: 3px;
+}
+.card-talk-links a:hover {
+  text-decoration: underline;
 }
 
 /* Comments */
@@ -451,6 +528,24 @@
 }
 
 /* comments.html */
+.engage-page .engage-bar {
+  margin: 0 0 30px;
+}
+.engage-page-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0 0 18px;
+  font: 12px/1.5 var(--e-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.engage-page-links a {
+  color: var(--e-accent);
+}
+.engage-page-links a:hover {
+  text-decoration: underline;
+}
 .engage-page {
   width: min(100% - 40px, 820px);
   margin: 0 auto;

@@ -26,7 +26,7 @@ Open `index.html` in a browser. To make a change, open the relevant file in a te
 
 1. Put the photo in `assets/`. Match its filename and capitalization exactly.
 2. In `config.js`, find `projects`. Copy one complete card, including its braces and the comma between cards.
-3. Give it a new `id` (lowercase letters, numbers and dashes, such as `claw-machine`); its views are stored under that id, so don't change it later. Change its title, description, image path, and image description (`imageAlt`). Set `url` to a local page such as `robotics-final.html` or a full external URL.
+3. Give it a new `id` (lowercase letters, numbers and dashes, such as `claw-machine`). That's all the card needs for its views, likes, comment preview and comments page, and they're stored under that id, so don't change it later. Change its title, description, image path, and image description (`imageAlt`). Set `url` to a local page such as `robotics-final.html` or a full external URL.
 4. Set `group` to `personal`, `professional`, `school`, or `club`. This controls the filter. The separate `category` field is the text printed on the card.
 5. Refresh the homepage, select the matching filter, and open the card. Cards appear in their order in the file.
 
@@ -40,9 +40,11 @@ On the homepage, the résumé preview is inside Experience & education. The intr
 
 ## Views, likes and comments
 
-Each project card on the homepage shows an eye and how many times it was viewed. The robotics page shows views and visitors under its title, a Like button, and a Comments sheet at the bottom with a comment box and the most-upvoted comment. **See all comments** opens `comments.html`, where visitors can reply and upvote and comments sort by Top or Newest. Visitors can add a name or post as Anonymous. Your own comments show your name highlighted, plus an **Author** badge.
+Every project card on the homepage shows its views and likes, and under the card, its most-upvoted comment with links to **See all comments** and **Leave a comment**. Those links open `comments.html?project=<id>`, one page shared by every project: it shows the project's views and a Like button, and lists all comments, where visitors can reply and upvote and sort by Top or Newest. For projects hosted elsewhere, such as Notion, it's where visitors like and comment, and it links out to the project.
 
-The data lives in a free Google Firebase project that you own. Until `engage-config.js` has its settings, none of this appears: cards show no counts, and the robotics Comments sheet says "Comments open soon."
+The robotics page also has views and a Like button under its title, and a Comments sheet at the bottom with a comment box and the top comment. Visitors can add a name or post as Anonymous. Your own comments show your name highlighted, plus an **Author** badge.
+
+The data lives in a free Google Firebase project that you own. Until `engage-config.js` has its settings, none of this appears: cards show no counts or comments, and the robotics Comments sheet says "Comments open soon."
 
 ### One-time setup (about 15 minutes, free)
 
@@ -64,7 +66,7 @@ The data lives in a free Google Firebase project that you own. Until `engage-con
 
 ### Add comments to another project page
 
-The project needs an `id` in `config.js`. In its page, link `engage.css` and load `engage-config.js` and then `engage.js`. Then add:
+A new card in `config.js` with an `id` already gets everything above, with no other files to change. Do this only to put the Like button and comments on a project page of your own, like the robotics page. The project needs an `id` in `config.js`. In its page, link `engage.css` and load `engage-config.js` and then `engage.js`. Then add:
 
 ```html
 <div class="engage-bar" data-engage-bar="your-id" data-track hidden></div>

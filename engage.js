@@ -3,12 +3,15 @@
    firestore.rules, setup steps in README → "Views, likes and comments".
    Pages opt in with these attributes:
      data-engage-bar="id" data-track   views and a like button; data-track counts the visit
-     data-engage-views="id"            an eye and a view count (homepage cards)
+     data-engage-stats="id"            view and like counts (homepage cards)
+     data-engage-talk="id"             top comment and links to the comments page (homepage cards)
      data-engage-open="id"             counts a view when the link is opened (projects hosted elsewhere)
      data-engage-comments="id"         comments; data-mode="preview" on a project page, "all" on comments.html
      data-engage-fallback              shown until the service connects, then removed
-   The id is the project's id in config.js. Everything visitors type is inserted
-   as plain text, never as HTML.
+   The id is the project's id in config.js. On comments.html the id is left empty
+   and comes from the address (comments.html?project=id). Homepage cards get their
+   markers from script.js, so a new card in config.js needs nothing else.
+   Everything visitors type is inserted as plain text, never as HTML.
    ============================================================================ */
 "use strict";
 (() => {
@@ -22,6 +25,9 @@
   const RECOUNT_MS = 30 * 60 * 1000;
   const RESERVED_NAMES = ["james qin", "jamesqin", "author"];
   const PROJECT_ID = /^[a-z0-9-]{1,40}$/;
+  const pageProject = new URLSearchParams(location.search).get("project") || "";
+  const projectOf = (value) => value || pageProject; // An empty marker means "the project in the address".
+  const commentsPage = (pid) => `comments.html?project=${encodeURIComponent(pid)}`;
 
   // ---------------------------------------------------------------- helpers
   const all = (selector) => [...document.querySelectorAll(selector)];
@@ -105,6 +111,24 @@
   const projectDoc = (pid, ...path) => fb.fs.doc(fb.db, "projects", pid, ...path);
   const projectCol = (pid, ...path) => fb.fs.collection(fb.db, "projects", pid, ...path);
 
+  // Firestore comment document → plain object. Pending server times count as now.
+  function toComment(d) {
+    const data = d.data({ serverTimestamps: "estimate" });
+    return {
+      id: d.id,
+      text: String(data.text || ""),
+      name: String(data.name || ""),
+      uid: data.uid,
+      author: data.author === true,
+      parent: typeof data.parent === "string" ? data.parent : null,
+      upvotes: Number(data.upvotes) || 0,
+      createdAt: data.createdAt && data.createdAt.toDate ? data.createdAt.toDate() : new Date(),
+    };
+  }
+  // "Top": most upvotes first, newest first among equals.
+  const byNewest = (a, b) => b.createdAt - a.createdAt;
+  const byTop = (a, b) => b.upvotes - a.upvotes || byNewest(a, b);
+
   // ---------------------------------------------------------------- views
   async function countView(pid) {
     if (isAuthor()) return; // Your own visits don't count.
@@ -136,26 +160,68 @@
     return `${count(views, "view")} by ${count(people, "person", "people")}`;
   }
 
-  // Homepage cards: an eye and a short count.
-  async function mountViews(node) {
-    const stats = await viewStats(node.dataset.engageViews);
-    node.replaceChildren(icon("eye"), el("span", "", compact.format(stats.views)), el("span", "engage-sr", stats.views === 1 ? " view" : " views"));
-    node.title = viewsLabel(stats);
+  async function likeCount(pid) {
+    return (await fb.fs.getCountFromServer(projectCol(pid, "likes"))).data().count;
+  }
+
+  // Homepage cards: an eye with the view count and a thumb with the like count.
+  async function mountStats(node) {
+    const pid = node.dataset.engageStats;
+    const [stats, likes] = await Promise.all([viewStats(pid), likeCount(pid)]);
+    const stat = (name, n, one, many) => {
+      const part = el("span", "card-stat");
+      part.append(icon(name), el("span", "", compact.format(n)), el("span", "engage-sr", ` ${n === 1 ? one : many}`));
+      return part;
+    };
+    node.replaceChildren(stat("eye", stats.views, "view", "views"), stat("thumb", likes, "like", "likes"));
+    node.title = `${viewsLabel(stats)} · ${count(likes, "like")}`;
+    node.hidden = false;
+  }
+
+  // Homepage cards: the top comment and a nudge to join in, linking to comments.html.
+  async function mountTalk(node) {
+    const pid = node.dataset.engageTalk;
+    const { fs } = fb;
+    const comments = projectCol(pid, "comments");
+    const [total, top] = await Promise.all([
+      fs.getCountFromServer(comments),
+      fs.getDocs(fs.query(comments, fs.orderBy("upvotes", "desc"), fs.limit(6))),
+    ]);
+    const n = total.data().count;
+    const best = top.docs.map(toComment).filter((c) => !c.parent).sort(byTop)[0];
+    const links = el("p", "card-talk-links");
+    const link = (text, hash = "") => {
+      const a = el("a", "", text);
+      a.href = commentsPage(pid) + hash;
+      return a;
+    };
+    if (best) {
+      const by = el("p", "card-talk-by");
+      by.append(el("b", "", best.name || "Anonymous"));
+      if (best.author) by.append(el("span", "engage-badge", "Author"));
+      by.append(el("span", "engage-time", ago(best.createdAt)));
+      links.append(link(n > 1 ? `See all ${count(n, "comment")} →` : "Open comments →"), link("Leave a comment", "#write"));
+      node.replaceChildren(el("p", "card-talk-label", "Top comment"), el("p", "card-talk-quote", best.text), by, links);
+    } else if (n) {
+      // Only replies came back in the top few (rare): skip the quote.
+      links.append(link(`See all ${count(n, "comment")} →`), link("Leave a comment", "#write"));
+      node.replaceChildren(el("p", "card-talk-label", "Comments"), el("p", "card-talk-empty", "Join the conversation."), links);
+    } else {
+      links.append(link("Leave the first comment →", "#write"));
+      node.replaceChildren(el("p", "card-talk-label", "Comments"), el("p", "card-talk-empty", "No comments yet. Questions or thoughts?"), links);
+    }
     node.hidden = false;
   }
 
   // ---------------------------------------------------------------- views + like bar
   async function mountBar(bar) {
-    const pid = bar.dataset.engageBar;
+    const pid = projectOf(bar.dataset.engageBar);
+    if (!PROJECT_ID.test(pid)) return;
     if (bar.hasAttribute("data-track")) await countView(pid);
     const { fs } = fb;
     const likeRef = projectDoc(pid, "likes", user.uid);
-    const [stats, likes, mine] = await Promise.all([
-      viewStats(pid),
-      fs.getCountFromServer(projectCol(pid, "likes")),
-      fs.getDoc(likeRef),
-    ]);
-    let total = likes.data().count;
+    const [stats, likes, mine] = await Promise.all([viewStats(pid), likeCount(pid), fs.getDoc(likeRef)]);
+    let total = likes;
     let liked = mine.exists();
     let busy = false;
 
@@ -194,7 +260,7 @@
 
   // ---------------------------------------------------------------- comments
   function mountComments(root) {
-    const pid = root.dataset.engageComments || new URLSearchParams(location.search).get("project") || "";
+    const pid = projectOf(root.dataset.engageComments);
     if (!PROJECT_ID.test(pid)) {
       root.replaceChildren(el("p", "engage-note", "This project doesn't have comments."));
       root.hidden = false;
@@ -203,7 +269,7 @@
     const full = root.dataset.mode === "all";
     const { fs, db } = fb;
     const commentRef = (cid) => projectDoc(pid, "comments", cid);
-    const pageUrl = `comments.html?project=${encodeURIComponent(pid)}`;
+    const pageUrl = commentsPage(pid);
     const state = { comments: [], votes: new Map(), pending: new Set(), sort: "top", replyTo: null, drafts: new Map(), loaded: false };
 
     const head = el("div", "engage-head");
@@ -330,11 +396,7 @@
       return form;
     }
 
-    function ordered(comments) {
-      const byNew = (a, b) => b.createdAt - a.createdAt;
-      if (state.sort === "new") return [...comments].sort(byNew);
-      return [...comments].sort((a, b) => b.upvotes - a.upvotes || byNew(a, b));
-    }
+    const ordered = (comments) => [...comments].sort(state.sort === "new" ? byNewest : byTop);
 
     function render() {
       const tops = state.comments.filter((c) => !c.parent);
@@ -512,19 +574,7 @@
     fs.onSnapshot(
       query,
       (snap) => {
-        const comments = snap.docs.map((d) => {
-          const data = d.data({ serverTimestamps: "estimate" });
-          return {
-            id: d.id,
-            text: String(data.text || ""),
-            name: String(data.name || ""),
-            uid: data.uid,
-            author: data.author === true,
-            parent: typeof data.parent === "string" ? data.parent : null,
-            upvotes: Number(data.upvotes) || 0,
-            createdAt: data.createdAt && data.createdAt.toDate ? data.createdAt.toDate() : new Date(),
-          };
-        });
+        const comments = snap.docs.map(toComment);
         const ids = new Set(comments.map((c) => c.id));
         state.comments = comments.filter((c) => !c.parent || ids.has(c.parent)); // Replies to deleted comments stay hidden.
         const first = !state.loaded;
@@ -546,6 +596,12 @@
       },
     );
     root.hidden = false;
+    // Opened from a card's "Add yours" link: go straight to the comment box.
+    if (full && location.hash === "#write") {
+      const box = compose.querySelector("textarea");
+      box.scrollIntoView({ block: "center" });
+      box.focus({ preventScroll: true });
+    }
   }
 
   // ---------------------------------------------------------------- start
@@ -553,7 +609,8 @@
     .then(() => {
       all("[data-engage-fallback]").forEach((node) => node.remove());
       all("[data-engage-bar]").forEach((node) => mountBar(node).catch((error) => console.warn("Views and likes:", error)));
-      all("[data-engage-views]").forEach((node) => mountViews(node).catch((error) => console.warn("View count:", error)));
+      all("[data-engage-stats]").forEach((node) => mountStats(node).catch((error) => console.warn("Card counts:", error)));
+      all("[data-engage-talk]").forEach((node) => mountTalk(node).catch((error) => console.warn("Card comments:", error)));
       all("[data-engage-open]").forEach((link) => link.addEventListener("click", () => countView(link.dataset.engageOpen)));
       all("[data-engage-comments]").forEach(mountComments);
     })
