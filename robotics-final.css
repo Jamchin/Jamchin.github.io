@@ -134,3 +134,16 @@ figcaption {
 .project thead { background: var(--panel); }
 .project td { white-space: nowrap; }
 .project section a { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Short overview, then optional technical depth. */
+.project header { margin-top: 32px; }
+.project h1 { max-width: 20ch; font-size: clamp(38px, 6vw, 68px); }
+.project-summary { max-width: 65ch; margin-top: 16px; color: var(--muted); }
+.project .hero img { max-height: 350px; }
+.project section { padding: 28px 0; }
+.project .media-grid img { max-height: 360px; }
+.project figure { margin-top: 20px; }
+.project section > figure { max-width: 620px; }
+.project .details-body h3 { margin-top: 24px; }
+.project section p { margin-bottom: 16px; }
+.project section > h2 { font-size: clamp(28px, 4vw, 38px); }

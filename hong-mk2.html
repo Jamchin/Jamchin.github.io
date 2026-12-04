@@ -11,7 +11,8 @@
     <meta name="description" content="HONG MK2 — a robotic arm by James Qin. A closer look at the elbow-roll transmission and its connection to wrist pitch.">
     <title>HONG MK2 — James Qin</title>
     <link rel="stylesheet" href="hong-mk2.css">
-  </head>
+    <link rel="stylesheet" href="content-details.css">
+</head>
   <body>
 
     <!--
@@ -69,6 +70,8 @@
           <!--
             Replace this placeholder with a full-assembly image or the future 3D canvas.
           -->
+<details class="content-details"><summary>Assembly preview · media pending</summary>
+<div class="details-body">
           <div
             class="placeholder hero-media" data-media="hero"
             role="img"
@@ -104,7 +107,8 @@
             </span>
           </div>
 
-          <!--
+
+</div></details>          <!--
             PROJECT LINKS AND TOOLS
             Set githubUrl in hong-mk2-config.js to activate the GitHub button.
             The tool illustrations below are inline SVG: they need no image files.
@@ -196,23 +200,19 @@
 
           <div class="intro">
             <h2>
-              A closer look at
-              <br>
-              what makes it move.
+              Project overview
             </h2>
 
             <p>
-              A subsystem-by-subsystem look at HONG MK2: the turret, the shared shoulder/elbow
-              motor axis, and the elbow-roll transmission that connects to wrist pitch.
-              The end effector and custom PCB are coming soon.
+              A robotic arm with a shared shoulder/elbow axis, geared elbow-roll transmission, and MATLAB-to-Arduino control. Hardware and documentation are in progress.
             </p>
 
           </div>
 
           <!-- Top-level tabs: Hardware is the active project area; Software is a placeholder. -->
           <nav class="section-nav project-tabs" aria-label="Project areas">
-            <a href="#hardware" aria-current="page"><b>01</b> Hardware</a>
-            <a href="#software"><b>02</b> Software <span class="tab-soon">Coming soon</span></a>
+            <a href="#hardware" ><b>01</b> Hardware</a>
+            <a href="#software"><b>02</b> Software</a>
           </nav>
 
         </section>
@@ -241,6 +241,10 @@
               <h2 class="mono" id="turret-title">1.1 / Turret</h2>
               <span class="mono muted">Base rotation</span>
             </div>
+<p class="subsystem-summary">The turret provides rotation at the base of the arm.</p>
+<details class="content-details"><summary>Turret assembly view</summary>
+<div class="details-body">
+
             <div class="story">
               <div class="visual-column">
                 <div class="placeholder scene-media" data-media="turret" role="img" aria-label="Placeholder for turret assembly">
@@ -264,11 +268,12 @@
                   <p class="step-count">1.1 / TURRET</p>
                   <h3>Start at<br>the base.</h3>
                   <p>A dedicated view of the turret assembly, with space for the mechanism, design decisions, and build details.</p>
-                  <div class="note"><span>VIEW TO ADD</span>Turret assembly and rotation mechanism.</div>
+
                 </article>
               </div>
             </div>
-          </section>
+
+</div></details></section>
         <!--
           SHOULDER / ELBOW WALKTHROUGH
           Like elbow roll, this section keeps a visual beside four explanations.
@@ -279,6 +284,10 @@
             <h2 class="mono" id="shoulder-elbow-title">1.2 / Shoulder / elbow axis</h2>
             <span class="mono muted">From components to motion</span>
           </div>
+<p class="subsystem-summary">The shoulder and elbow motors share an axis.</p>
+<details class="content-details"><summary>Shoulder and elbow walkthrough</summary>
+<div class="details-body">
+
 
           <div class="story">
             <!-- The desktop visual stays pinned while its explanations scroll. -->
@@ -322,10 +331,7 @@
                 <p class="step-count">01 / EXPLODED VIEW</p>
                 <h3>The parts, separated.</h3>
                 <p>Start with the components separated so their arrangement is easy to see.</p>
-                <div class="note">
-                  <span>VIEW TO ADD</span>
-                  Exploded assembly image.
-                </div>
+
               </article>
 
               <!-- View 2: set media.shoulderAssembled.src in the config. -->
@@ -340,10 +346,7 @@
                 <p class="step-count">02 / ASSEMBLED VIEW</p>
                 <h3>Back together.</h3>
                 <p>The shoulder and elbow motors share the same axis. This view shows their placement within the assembled mechanism.</p>
-                <div class="note">
-                  <span>VIEW TO ADD</span>
-                  Complete assembly image.
-                </div>
+
               </article>
 
               <!-- View 3: set media.shoulderCutaway.src in the config. -->
@@ -358,10 +361,7 @@
                 <p class="step-count">03 / CUTAWAY VIEW</p>
                 <h3>A look inside.</h3>
                 <p>A section through the assembly reveals the internal components and how they fit together.</p>
-                <div class="note">
-                  <span>VIEW TO ADD</span>
-                  Sectioned assembly image.
-                </div>
+
               </article>
 
               <!-- View 4: set media.shoulderMotion.src in the config. -->
@@ -376,15 +376,13 @@
                 <p class="step-count">04 / IN MOTION</p>
                 <h3>Watch it move.</h3>
                 <p>See the mechanism operating in a recording of the real arm or a CAD motion animation.</p>
-                <div class="note">
-                  <span>VIEW TO ADD</span>
-                  Real-arm or CAD motion video.
-                </div>
+
               </article>
 
             </div>
           </div>
-        </section>
+
+</div></details></section>
 
         <!--
           ELBOW WALKTHROUGH: left side is the changing visual; right side contains its four explanations.
@@ -399,6 +397,10 @@
               Inside the transmission
             </span>
           </div>
+<p class="subsystem-summary">Two DC motors drive a bevel system and planetary gearbox. With the ring gear fixed, the planet gears rotate the carbon-fiber tubes.</p>
+<details class="content-details"><summary>Elbow-roll transmission walkthrough</summary>
+<div class="details-body">
+
 
           <div class="story">
             <div class="visual-column">
@@ -486,12 +488,7 @@
                   and carbon-fiber tubes sit together.
                 </p>
 
-                <div class="note">
-                  <span>
-                    VIEW TO ADD
-                  </span>
-                  Complete elbow-roll assembly, in context.
-                </div>
+
 
               </article>
 
@@ -518,12 +515,7 @@
                   system.
                 </p>
 
-                <div class="note">
-                  <span>
-                    VIEW TO ADD
-                  </span>
-                  Motor placement and the bevel-gear connection.
-                </div>
+
 
               </article>
 
@@ -551,12 +543,7 @@
                   inside the assembly.
                 </p>
 
-                <div class="note">
-                  <span>
-                    VIEW TO ADD
-                  </span>
-                  Stationary ring, planet gears, and tube connections.
-                </div>
+
 
               </article>
 
@@ -583,12 +570,7 @@
                   wrist pitch. This view follows that connection along the arm.
                 </p>
 
-                <div class="note">
-                  <span>
-                    VIEW TO ADD
-                  </span>
-                  Tube routing and the connection at the wrist.
-                </div>
+
 
               </article>
 
@@ -596,7 +578,8 @@
 
           </div>
 
-        </section>
+
+</div></details></section>
 
 
         <!--
@@ -609,6 +592,10 @@
             <h2 class="mono" id="wrist-title">1.4 / Wrist pitch</h2>
             <span class="mono muted">Exploded to collapsed</span>
           </div>
+<p class="subsystem-summary">Carbon-fiber tubes connect the elbow-roll assembly to the wrist-pitch mechanism.</p>
+<details class="content-details"><summary>Wrist assembly walkthrough</summary>
+<div class="details-body">
+
 
           <div class="story">
             <!-- Left column: stays visible while the text on the right scrolls. -->
@@ -653,10 +640,7 @@
                   The exploded view separates the wrist-pitch components to show
                   their arrangement and the connection to the carbon-fiber tubes.
                 </p>
-                <div class="note">
-                  <span>VIEW TO ADD</span>
-                  Exploded wrist-pitch assembly.
-                </div>
+
               </article>
 
               <article
@@ -673,21 +657,21 @@
                   With the components assembled, this view shows how the
                   wrist-pitch mechanism fits together at the end of the tubes.
                 </p>
-                <div class="note">
-                  <span>VIEW TO ADD</span>
-                  Collapsed wrist-pitch assembly.
-                </div>
+
               </article>
             </div>
           </div>
-        </section>
+
+</div></details></section>
 
 
         <!--
           END EFFECTOR: the media frame uses the config's endEffector entry.
           Edit the paragraph below as the design write-up develops.
         -->
-        <section class="wrist" id="end-effector" aria-labelledby="end-effector-title">
+        <section class="wrist" id="end-effector" aria-labelledby="end-effector-title"><details class="content-details"><summary>End effector · documentation in progress</summary>
+<div class="details-body">
+
           <div>
             <p class="eyebrow muted">1.5 / End effector</p>
             <h2 id="end-effector-title">End effector</h2>
@@ -710,13 +694,16 @@
               <span>Coming soon</span>
             </div>
           </div>
-        </section>
+
+</div></details></section>
 
         <!--
           CUSTOM PCB: the media frame uses the config's pcb entry.
           Edit the paragraph below as the design write-up develops.
         -->
-        <section class="wrist" id="custom-pcb" aria-labelledby="custom-pcb-title">
+        <section class="wrist" id="custom-pcb" aria-labelledby="custom-pcb-title"><details class="content-details"><summary>Custom PCB · documentation in progress</summary>
+<div class="details-body">
+
           <div>
             <p class="eyebrow muted">1.6 / Custom PCB</p>
             <h2 id="custom-pcb-title">Custom PCB</h2>
@@ -739,12 +726,15 @@
               <span>Coming soon</span>
             </div>
           </div>
-        </section>
+
+</div></details></section>
 
         <!--
           BUILD NOTES: the config’s sketch and build entries fill these two frames.
         -->
-        <section class="build" id="build-notes" aria-labelledby="build-title">
+        <section class="build" id="build-notes" aria-labelledby="build-title"><details class="content-details"><summary>Build notes · documentation in progress</summary>
+<div class="details-body">
+
           <div class="build-heading">
             <div>
               <p class="eyebrow muted">
@@ -828,7 +818,8 @@
 
           </div>
 
-        </section>
+
+</div></details></section>
 
         </section>
 
@@ -985,5 +976,6 @@
     <script src="hong-mk2-config.js">
     </script>
     <script src="hong-mk2.js"></script>
-  </body>
+    <script src="content-details.js" defer></script>
+</body>
 </html>

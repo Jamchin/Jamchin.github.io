@@ -1094,3 +1094,19 @@ h1 .project-name,
     gap: 12px 18px;
   }
 }
+
+/* Compact summaries keep the existing mechanism walkthroughs optional. */
+.intro { padding: 32px 0; }
+.intro h2 { font-size: clamp(28px, 4vw, 40px); }
+.section-label { padding-top: 28px; padding-bottom: 16px; }
+.subsystem-summary { color: var(--muted); max-width: 70ch; margin: 0 0 20px; line-height: 1.7; }
+.hardware-area > section { padding-bottom: 16px; }
+.hardware-area > .wrist, .hardware-area > .build { display: block; padding: 0; }
+.story-step, .story-step:first-child { min-height: 0; padding: 24px 0; }
+.story-step h3 { font-size: clamp(24px, 3vw, 36px); margin-bottom: 16px; }
+.story-step p:not(.step-count) { margin-bottom: 16px; }
+.scene-media { height: 320px; min-height: 0; }
+.software-area { min-height: 0; padding: 28px 0 40px; }
+@media (max-width: 700px) {
+  .scene-media { height: 240px; }
+}

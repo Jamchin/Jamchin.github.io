@@ -11,10 +11,12 @@
     <title>James Qin · Engineering & Robotics</title>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
+    <script src="content-details.js" defer></script>
     <!-- No framework or build step. These work on GitHub Pages and by opening index.html. -->
     <script src="config.js" defer></script>
     <script src="script.js" defer></script>
-  </head>
+    <link rel="stylesheet" href="content-details.css">
+</head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
@@ -29,10 +31,7 @@
         <a class="nav-link" href="#projects" aria-label="Projects"
           ><span class="nav-glyph" aria-hidden="true">P</span><span class="nav-label">Projects</span></a
         >
-        <a class="nav-link" href="#resume" aria-label="Résumé"
-          ><span class="nav-glyph" aria-hidden="true">R</span><span class="nav-label">Résumé</span></a
-        >
-        <a class="nav-link" href="#experience" aria-label="Experience"
+<a class="nav-link" href="#experience" aria-label="Experience"
           ><span class="nav-glyph" aria-hidden="true">E</span><span class="nav-label">Experience</span></a
         >
         <a class="nav-link" href="#about" aria-label="About me"
@@ -45,7 +44,7 @@
       <span class="rail-caption">ENGINEERING / EXPLORING</span>
     </aside>
 
-    <!-- MAIN SCROLL AREA: sections are at least one screen tall, but can grow.
+    <!-- MAIN SCROLL AREA: sections follow their content height.
        This avoids trapping long content inside a tiny nested scroll panel. -->
     <main id="main" tabindex="-1">
       <!-- 01 / WELCOME — edit the greeting and subtitle directly below. -->
@@ -53,14 +52,14 @@
         <div class="hero-art" aria-hidden="true">
           <img id="rover" src="assets/mars-rover.gif" alt="" width="1280" height="720" />
         </div>
-        <div class="section-top"><span>JAMES QIN</span><span>PORTFOLIO / 01</span></div>
+        <div class="section-top"><span>JAMES QIN</span><span>PORTFOLIO</span></div>
         <div class="welcome-content">
           <p class="eyebrow intro-enter">A LITTLE CURIOSITY GOES A LONG WAY.</p>
           <h1 class="intro-enter" id="welcome-title">
-            Hi, i'm <span>James</span><span class="period">!</span>
+            Hi, I’m <span>James</span><span class="period">!</span>
           </h1>
           <p class="welcome-subtitle intro-enter">
-            Mechanical engineering. Computer science.<br />Bringing ideas to life, one project at a time.
+            Mechanical engineering + computer science at Northeastern.<br />I build robots and mechatronic systems.
           </p>
           <div class="quick-links intro-enter" aria-label="Quick links">
             <a class="button primary" href="#projects">Explore projects <span aria-hidden="true">↗</span></a>
@@ -78,11 +77,10 @@
 
       <!-- 02 / PROJECTS — edit or duplicate a card in config.js → projects. -->
       <section class="section" id="projects" aria-labelledby="projects-title">
-        <div class="section-top"><span>IDEAS MADE REAL</span><span>02 / PROJECTS</span></div>
+        <div class="section-top"><span>IDEAS MADE REAL</span><span>PROJECTS</span></div>
         <header class="section-heading reveal">
           <p class="eyebrow">BUILD. TEST. REPEAT.</p>
           <h2 id="projects-title">Selected <em>projects.</em></h2>
-          <p>A few things I've been working on.</p>
         </header>
         <div id="project-filters" role="group" aria-label="Filter projects by category"></div>
         <p id="project-empty" role="status"></p>
@@ -90,19 +88,22 @@
         <noscript><p>Enable JavaScript to see the editable project and experience lists.</p></noscript>
       </section>
 
-      <!-- 03 / RESUME — config.js → resumeSrc. Leave empty for the blank panel.
-         Add assets/resume.pdf, then set resumeSrc: "assets/resume.pdf". -->
-      <section class="section" id="resume" aria-labelledby="resume-title">
-        <div class="section-top"><span>THE BIG PICTURE</span><span>03 / RÉSUMÉ</span></div>
+      <!-- 04 / EXPERIENCE — config.js → timeline. Each entry is one moment.
+         Two cards in the SAME entry share one timeline position (NU + NUROVER). -->
+      <section class="section" id="experience" aria-labelledby="experience-title">
+        <div class="section-top"><span>LEARNING BY DOING</span><span>EXPERIENCE &amp; RÉSUMÉ</span></div>
         <header class="section-heading reveal">
-          <p class="eyebrow">ON PAPER</p>
-          <h2 id="resume-title">My <em>résumé.</em></h2>
+          <p class="eyebrow">THE JOURNEY SO FAR</p>
+          <h2 id="experience-title">Experience <em>&amp; education.</em></h2>
         </header>
-        <div class="resume-shell reveal">
+        <div class="timeline" id="timeline"></div>
+        <details class="content-details" id="resume"><summary>Preview résumé</summary>
+<div class="details-body">
+        <div class="resume-shell">
           <div class="panel-toolbar">
             <span>JAMES QIN / RÉSUMÉ</span
             ><a id="resume-open" class="text-link" hidden target="_blank" rel="noopener noreferrer"
-              >Open PDF ↗</a
+              >Open PDF</a
             >
           </div>
           <div id="resume-content" class="resume-content">
@@ -112,62 +113,37 @@
             </div>
           </div>
         </div>
-      </section>
-
-      <!-- 04 / EXPERIENCE — config.js → timeline. Each entry is one moment.
-         Two cards in the SAME entry share one timeline position (NU + NUROVER). -->
-      <section class="section" id="experience" aria-labelledby="experience-title">
-        <div class="section-top"><span>LEARNING BY DOING</span><span>04 / EXPERIENCE</span></div>
-        <header class="section-heading reveal">
-          <p class="eyebrow">THE JOURNEY SO FAR</p>
-          <h2 id="experience-title">Always <em>building.</em></h2>
-        </header>
-        <div class="timeline" id="timeline"></div>
+</div></details>
       </section>
 
       <!-- 05 / ABOUT — edit the bio below and the video and portrait paths in config.js.
-         The video panel stays visible while empty; the title overlays it. -->
+         The introduction video is available in an expandable panel. -->
       <section class="section about-section" id="about" aria-labelledby="about-title">
-        <div class="section-top"><span>BEYOND THE PROJECTS</span><span>05 / ABOUT</span></div>
+        <div class="section-top"><span>BEYOND THE PROJECTS</span><span>ABOUT</span></div>
 
-        <div class="about-video reveal" id="about-video">
-          <div class="video-placeholder">
-            <span class="play-mark" aria-hidden="true">▷</span><span>A FILM IN THE MAKING</span>
-          </div>
-          <div class="video-heading">
-            <p class="eyebrow">A LITTLE MORE HUMAN</p>
-            <h2 id="about-title">About <em>me.</em></h2>
-          </div>
-        </div>
+        <header class="section-heading"><h2 id="about-title">About <em>me.</em></h2></header>
 
         <div class="about-bottom">
           <div class="portrait reveal" id="portrait">
             <span>PORTRAIT / COMING SOON</span>
           </div>
           <div class="about-copy reveal">
-            <p class="eyebrow">NICE TO MEET YOU.</p>
-            <h3>Im James,</h3>
+
             <div id="about-text">
-              <p>
-                I’m currently a Mechanical Engineering and Computer Science student at Northeastern
-                University. I'm incredibly interested in robotics and mechatronics. I enjoy connecting
-                mechanical design, electronics, and software to build things that move and interact with the
-                world.
-              </p>
-              <p>
-                Through personal projects and Northeastern’s Rover team, I’m developing hands-on experience in
-                CAD, prototyping, and programming. My favorite part of engineering is figuring out why
-                something isn't working and bringing the project back to life.
-              </p>
-              <p>
-                A perfect afternoon for me is settling in after a shower on a rainy day, with SolidWorks open
-                and a bowl of frozen blueberries beside me.
-              </p>
-              <p>
-                Outside of engineering, I love drawing and rock climbing, currently working on a V3 @ CRG
-                Fenway.
-              </p>
+              <p>I study Mechanical Engineering and Computer Science at Northeastern, connecting mechanical design, electronics, and software through personal projects and the Rover team.</p>
+              <p>I enjoy troubleshooting, drawing, and rock climbing. A perfect afternoon: rain outside, SolidWorks open, and frozen blueberries beside me.</p>
             </div>
+<details class="content-details"><summary>Watch my introduction</summary>
+<div class="details-body">
+        <div class="about-video" id="about-video">
+          <div class="video-placeholder">
+            <span class="play-mark" aria-hidden="true">▷</span><span>A FILM IN THE MAKING</span>
+          </div>
+
+        </div>
+
+
+</div></details>
           </div>
         </div>
       </section>
@@ -175,9 +151,9 @@
       <!-- 06 / CONTACT — fill in your links in config.js → contact.
          Empty URLs render as “Coming soon” rather than misleading clickable links. -->
       <section class="section contact-section" id="contact" aria-labelledby="contact-title">
-        <div class="section-top"><span>LET'S CONNECT</span><span>06 / CONTACT</span></div>
+        <div class="section-top"><span>LET'S CONNECT</span><span>CONTACT</span></div>
         <div class="contact-content reveal">
-          <p class="eyebrow">LETS TALK!</p>
+          <p class="eyebrow">LET’S TALK!</p>
           <h2 id="contact-title">Say <em>hello.</em></h2>
           <div class="contact-links" id="contact-links"></div>
         </div>

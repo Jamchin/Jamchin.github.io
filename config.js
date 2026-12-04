@@ -21,7 +21,7 @@ const SITE = {
     {
       title: "Three-Axis Planar Manipulator",
       group: "school",
-      category: "ROBOTICS / SCHOOL PROJECT / IN PROGRESS",
+      category: "SCHOOL · IN PROGRESS",
       description: "Trajectory planning, motor modeling, and P/PI control for a three-axis pick-and-place arm.",
       image: "assets/planar/pi-control-side.gif",
       imageAlt: "Animated planar manipulator moving a sphere with PI control",
@@ -29,9 +29,9 @@ const SITE = {
       accent: "coral",
     },
     {
-      title: "HONG MK2(IN PROGRESS)",
+      title: "HONG MK2",
       group: "personal",
-      category: "ROBOTICS / PERSONAL PROJECT",
+      category: "PERSONAL · IN PROGRESS",
       description: "A robotic arm, built from the joints up.",
       image: "assets/HMK2.png",
       imageAlt: "HONG MK2 robotic arm",
@@ -41,7 +41,7 @@ const SITE = {
     {
       title: "HONG MK1",
       group: "personal",
-      category: "ROBOTICS / PERSONAL PROJECT/ FINISHED",
+      category: "PERSONAL · COMPLETED",
       description: "Version 1 of the robotic arm!",
       image: "assets/HMK1.png",
       imageAlt: "HONG MK1 robotic arm",
@@ -51,7 +51,7 @@ const SITE = {
     {
       title: "Rube Goldberg Machine",
       group: "school",
-      category: "ROBOTICS / TEAM PROJECT/ FINISHED",
+      category: "TEAM · COMPLETED",
       description: "Building a house with a little bit of chaos.",
       image: "assets/RGM.png",
       imageAlt: "RGM Machine",
@@ -61,7 +61,7 @@ const SITE = {
     {
       title: "Carnival Crane",
       group: "school",
-      category: "MECHATRONICS / TEAM PROJECT/ FINISHED",
+      category: "TEAM · COMPLETED",
       description: "From an idea to an interactive game.",
       image: "assets/ClawMachine.png",
       imageAlt: "Carnival crane game",
@@ -71,10 +71,10 @@ const SITE = {
     {
       title: "Electric Screwdriver",
       group: "personal",
-      category: "MECHATRONICS/ PERSONAL PROJECT/ FINISHED",
+      category: "PERSONAL · COMPLETED",
       description: "To replace my normal screwdriver.",
       image: "assets/Screwdriver.png",
-      imageAlt: "E-Screwdrvier",
+      imageAlt: "Electric screwdriver",
       url: "https://stirring-track-6b6.notion.site/Electric-Screwdriver-2cee22ea196780238b17d3f0722a6db2?pvs=143",
       accent: "coral",
     },
@@ -90,7 +90,7 @@ const SITE = {
   timeline: [
     {
       date: "2021 — 2025",
-      gap: "4rem",
+      gap: "2rem",
       cards: [
         {
           title: "VEX Robotics",
@@ -129,7 +129,7 @@ const SITE = {
           offset: "0rem",
         },
         {
-          title: "STEP UP Stem Instructor",
+          title: "STEP UP STEM Instructor",
           subtitle: "Education Divide Reform ",
           detail: "Summer 2026",
           icon: "",

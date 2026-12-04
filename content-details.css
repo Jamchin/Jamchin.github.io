@@ -1,0 +1,26 @@
+/* Shared disclosure panels keep supporting material available on demand. */
+.content-details {
+  border-top: 1px solid var(--line, #555);
+  border-bottom: 1px solid var(--line, #555);
+  margin: 20px 0;
+}
+.content-details + .content-details { border-top: 0; margin-top: -20px; }
+.content-details > summary {
+  padding: 17px 8px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.content-details > summary::marker { color: var(--coral, #e9b45e); }
+.content-details > summary:hover { color: var(--coral, #e9b45e); }
+.content-details > summary:focus-visible { outline: 2px solid var(--amber, #e9b45e); outline-offset: 3px; }
+.details-body { padding: 0 8px 24px; min-width: 0; }
+.details-body > :first-child { margin-top: 8px; }
+.section-links { display: flex; flex-wrap: wrap; gap: 12px 24px; padding: 22px 0; border-bottom: 1px solid var(--line); margin-top: 20px; }
+.section-links a { font-weight: 600; }
+.section-links a:hover { color: var(--coral); }
+:where(section, details)[id] { scroll-margin-top: 24px; }
+@media print {
+  .content-details > .details-body { display: block; }
+}

@@ -1105,3 +1105,23 @@ body.motion-paused *::after {
     padding: 80px 0;
   }
 }
+
+/* Content-first layout: only the opening retains a full-screen treatment. */
+html { scroll-snap-type: none; }
+.section:not(.welcome) { min-height: 0; padding-top: 36px; padding-bottom: 48px; }
+.section:not(.welcome) .section-heading { margin-top: 32px; margin-bottom: 28px; }
+.section:not(.welcome) h2 { font-size: clamp(32px, 4vw, 52px); }
+#experience > .content-details { max-width: var(--content-width); margin: 28px auto 0; }
+#experience .resume-shell { margin-top: 12px; }
+.about-bottom { margin-top: 0; gap: 32px; grid-template-columns: minmax(160px, 0.6fr) minmax(0, 1.4fr); }
+.portrait { height: 280px; }
+#about-text { margin-top: 0; }
+.about-copy { min-width: 0; }
+.about-video { margin-top: 12px; height: auto; min-height: 0; aspect-ratio: 16 / 9; }
+.contact-content { padding: 32px 0; }
+.contact-links { margin-top: 24px; }
+@media (max-width: 600px) {
+  .about-bottom { grid-template-columns: 1fr; }
+  .portrait { max-width: 240px; height: 220px; }
+  .section:not(.welcome) { padding-bottom: 36px; }
+}

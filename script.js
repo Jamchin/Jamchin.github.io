@@ -125,12 +125,12 @@ if (SITE.resumeSrc) {
 if (SITE.videoSrc) {
   const video = element("video");
   video.src = SITE.videoSrc;
-  video.autoplay = true;
+  video.autoplay = false;
   video.loop = true;
   video.muted = true; // Muting allows autoplay in most browsers.
   video.playsInline = true; // Keeps playback inside the page on iPhones.
-  video.controls = false;
-  video.preload = "auto";
+  video.controls = true;
+  video.preload = "none";
   if (SITE.videoPoster) video.poster = SITE.videoPoster;
   video.setAttribute("aria-label", "About James");
   const panel = document.querySelector("#about-video");
