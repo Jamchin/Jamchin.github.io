@@ -121,3 +121,16 @@ figcaption {
   object-fit: contain;
   background: white;
 }
+
+/* Part 2: trajectory planning and feedback control. */
+.project .hero img { display: block; width: 100%; max-height: 580px; object-fit: contain; background: #fff; }
+.media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 20px; align-items: start; }
+.project .media-grid img { display: block; max-height: 440px; object-fit: contain; background: #fff; }
+.project video { display: block; width: 100%; border-radius: var(--radius); background: #fff; }
+.table-scroll { overflow-x: auto; margin: 24px 0; }
+.project table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; text-align: left; }
+.project caption { text-align: left; color: var(--muted); margin-bottom: 12px; }
+.project th, .project td { padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.project thead { background: var(--panel); }
+.project td { white-space: nowrap; }
+.project section a { text-decoration: underline; text-underline-offset: 4px; }
