@@ -6,10 +6,10 @@
 const ENGAGE = {
   // Paste the firebaseConfig object from Firebase console → Project settings → Your apps.
   firebase: {
-    apiKey: "",
-    authDomain: "",
-    projectId: "",
-    appId: "",
+    apiKey: "AIzaSyAfYAUJQWTAZdyQBFR6XiuHQLuROc5lo9k",
+    authDomain: "website-comments-tracker.firebaseapp.com",
+    projectId: "website-comments-tracker",
+    appId: "1:286116040693:web:25ccdc63f885a808289abc",
   },
   // Your author ID (README step 7). Comments from this ID get the Author badge.
   authorUid: "",
