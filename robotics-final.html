@@ -5,197 +5,312 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Three-Axis Planar Manipulator | James Qin</title>
   <link rel="icon" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="robotics-final.css">
-  <link rel="stylesheet" href="content-details.css">
   <link rel="stylesheet" href="cad-viewer.css">
+  <link rel="stylesheet" href="content-details.css">
+  <!-- Loaded last so the blueprint theme wins over the shared viewer/details styles. -->
+  <link rel="stylesheet" href="planar-blueprint.css">
 </head>
 <body>
-  <main class="project">
-    <a class="text-link" href="index.html#projects">All projects</a>
-    <header>
-      <p class="meta"><span class="tag">School project</span> ME 3460 · In progress</p>
-      <h1>Three-Axis Planar Manipulator</h1>
-      <p class="software"><strong>Software</strong> Onshape · MATLAB · Simscape Multibody</p>
-      <p class="project-summary">A simulated pick-and-place arm that moves a sphere between obstacles, from inverse kinematics to motor-driven P and PI control.</p>
-    </header>
+  <div class="top-bar" aria-hidden="false">
+    <a href="index.html#projects">← All projects</a>
+    <span class="sheet-no">DWG PLN-3A · SHEET <b data-sheet-no>01</b> / 06</span>
+  </div>
 
-    <div class="cad-panel" id="cad-viewer" data-ready="false" role="region" aria-label="Interactive planar arm assembly">
-      <div class="cad-heading">
-        <h2>Explore the assembly</h2>
-        <div class="cad-toolbar cad-live-only" role="group" aria-label="Assembly view controls">
-          <button type="button" data-cad-action="explode" aria-pressed="false">Exploded view</button>
-          <button type="button" data-cad-action="labels" aria-pressed="true">Labels</button>
-          <button type="button" data-cad-action="reset">Reset view</button>
+  <nav class="sheet-index" aria-label="Sheets">
+    <a href="#top"><span>Assembly</span></a>
+    <a href="#overview"><span>Kinematics</span></a>
+    <a href="#next-phase"><span>Trajectory</span></a>
+    <a href="#p-control"><span>Control</span></a>
+    <a href="#joint-loads"><span>Results</span></a>
+    <a href="#recordings"><span>Media</span></a>
+  </nav>
+
+  <main>
+    <!-- SHEET 01 · HERO: the CAD viewer is the first thing you see. -->
+    <section class="scene hero" id="top" data-sheet="1" aria-label="Three-axis planar manipulator">
+      <div class="scene-inner hero-grid">
+        <div class="hero-copy">
+          <div>
+            <p class="eyebrow">ME 3460 · <span class="status">In progress</span></p>
+            <h1>Three-Axis Planar Manipulator</h1>
+          </div>
+          <p class="lede">A simulated pick-and-place arm that moves a sphere between obstacles, from inverse kinematics to motor-driven P and PI control.</p>
+          <ul class="spec-strip" aria-label="Key specifications">
+            <li><b>3</b><small>Degrees of freedom</small></li>
+            <li><b>80/50/15</b><small>Link lengths, cm</small></li>
+            <li><b>578<span style="font-size:.55em;color:var(--muted)"> N·m</span></b><small>Peak shoulder torque</small></li>
+            <li><b>P → PI</b><small>Feedback control</small></li>
+          </ul>
+          <p class="software-line"><strong>Software</strong> Onshape · MATLAB · Simscape Multibody</p>
+          <div class="hero-links" aria-label="Project resources">
+            <a href="https://github.com/Jamchin/RobotDynamics-Control-Final/tree/main">
+              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.5 7.5 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+              GitHub
+            </a>
+            <a href="https://cad.onshape.com/documents/3f0c614e95d5998eefd3c62a/w/379213342045eb8faec6dba9/e/d1a249ecc88cc6da7ccaa9d8">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10"/></svg>
+              Onshape
+            </a>
+            <a href="assets/planar/project-part-2.pdf" target="_blank" rel="noopener">Part 2 report (PDF)</a>
+          </div>
+          <span class="scroll-cue">Scroll for the build</span>
+        </div>
+
+        <div class="cad-panel" id="cad-viewer" data-ready="false" role="region" aria-label="Interactive planar arm assembly">
+          <div class="cad-heading">
+            <h2>Explore the assembly</h2>
+            <div class="cad-toolbar cad-live-only" role="group" aria-label="Assembly view controls">
+              <button type="button" data-cad-action="explode" aria-pressed="false">Exploded view</button>
+              <button type="button" data-cad-action="labels" aria-pressed="true">Labels</button>
+              <button type="button" data-cad-action="reset">Reset view</button>
+            </div>
+          </div>
+          <div class="cad-viewport" data-cad-viewport>
+            <img class="cad-fallback" src="assets/planar/report-p1-1.jpg" alt="Simulation preview of the planar arm, available when the interactive CAD view cannot load">
+            <canvas class="cad-canvas cad-live-only" tabindex="0" role="group" aria-roledescription="3D model" aria-label="Planar arm. Arrow keys rotate; plus and minus zoom; Home resets; Escape clears selection." aria-describedby="cad-help"></canvas>
+            <svg class="cad-leaders cad-live-only" data-cad-leaders aria-hidden="true"></svg>
+            <div class="cad-labels cad-live-only" data-cad-labels role="group" aria-label="Joint labels">
+              <button class="cad-hotspot" type="button" data-part="shoulder" aria-pressed="false">Shoulder</button>
+              <button class="cad-hotspot" type="button" data-part="elbow" aria-pressed="false">Elbow</button>
+              <button class="cad-hotspot" type="button" data-part="wrist" aria-pressed="false">Wrist</button>
+            </div>
+            <div class="cad-camera-tools cad-live-only" role="group" aria-label="Camera controls">
+              <button type="button" data-cad-action="front">Front</button>
+              <button type="button" data-cad-action="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+              <button type="button" data-cad-action="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+            </div>
+            <p class="cad-help cad-live-only" id="cad-help">Drag to rotate · Scroll or pinch to zoom</p>
+          </div>
+          <div class="cad-inspector cad-live-only">
+            <div class="cad-parts" role="group" aria-label="Inspect a part">
+              <button type="button" data-part="base" aria-pressed="false">Base</button>
+              <button type="button" data-part="shoulder" aria-pressed="false">Shoulder</button>
+              <button type="button" data-part="elbow" aria-pressed="false">Elbow</button>
+              <button type="button" data-part="wrist" aria-pressed="false">Wrist</button>
+            </div>
+            <div class="cad-part-info" aria-live="polite" aria-atomic="true">
+              <h3 data-cad-title>Four-part assembly</h3>
+              <p data-cad-description>Select a joint label or a part to inspect the arm.</p>
+            </div>
+          </div>
+          <p class="cad-status" data-cad-status role="status">Simulation preview. The interactive assembly will appear when ready.</p>
+          <noscript><p class="cad-status">Enable JavaScript to rotate and inspect the CAD assembly. The simulation and report remain available below.</p></noscript>
         </div>
       </div>
-      <div class="cad-viewport" data-cad-viewport>
-        <img class="cad-fallback" src="assets/planar/report-p1-1.jpg" alt="Simulation preview of the planar arm, available when the interactive CAD view cannot load">
-        <canvas class="cad-canvas cad-live-only" tabindex="0" role="group" aria-roledescription="3D model" aria-label="Planar arm. Arrow keys rotate; plus and minus zoom; Home resets; Escape clears selection." aria-describedby="cad-help"></canvas>
-        <svg class="cad-leaders cad-live-only" data-cad-leaders aria-hidden="true"></svg>
-        <div class="cad-labels cad-live-only" data-cad-labels role="group" aria-label="Joint labels">
-          <button class="cad-hotspot" type="button" data-part="shoulder" aria-pressed="false">Shoulder</button>
-          <button class="cad-hotspot" type="button" data-part="elbow" aria-pressed="false">Elbow</button>
-          <button class="cad-hotspot" type="button" data-part="wrist" aria-pressed="false">Wrist</button>
-        </div>
-        <div class="cad-camera-tools cad-live-only" role="group" aria-label="Camera controls">
-          <button type="button" data-cad-action="front">Front</button>
-          <button type="button" data-cad-action="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
-          <button type="button" data-cad-action="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
-        </div>
-        <p class="cad-help cad-live-only" id="cad-help">Drag to rotate · Scroll or pinch to zoom</p>
-      </div>
-      <div class="cad-inspector cad-live-only">
-        <div class="cad-parts" role="group" aria-label="Inspect a part">
-          <button type="button" data-part="base" aria-pressed="false">Base</button>
-          <button type="button" data-part="shoulder" aria-pressed="false">Shoulder</button>
-          <button type="button" data-part="elbow" aria-pressed="false">Elbow</button>
-          <button type="button" data-part="wrist" aria-pressed="false">Wrist</button>
-        </div>
-        <div class="cad-part-info" aria-live="polite" aria-atomic="true">
-          <h3 data-cad-title>Four-part assembly</h3>
-          <p data-cad-description>Select a joint label or a part to inspect the arm.</p>
-        </div>
-      </div>
-      <p class="cad-status" data-cad-status role="status">Simulation preview. The interactive assembly will appear when ready.</p>
-      <noscript><p class="cad-status">Enable JavaScript to rotate and inspect the CAD assembly. The simulation and report remain available below.</p></noscript>
-    </div>
+    </section>
 
-    <nav class="resource-links" aria-label="Project resources">
-      <a href="https://github.com/Jamchin/RobotDynamics-Control-Final/tree/main">
-        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.5 7.5 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
-        GitHub
-      </a>
-      <a href="https://cad.onshape.com/documents/3f0c614e95d5998eefd3c62a/w/379213342045eb8faec6dba9/e/d1a249ecc88cc6da7ccaa9d8">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10"/></svg>
-        Onshape
-      </a>
-      <a href="assets/planar/project-part-2.pdf" target="_blank" rel="noopener">Part 2 report (PDF)</a>
-    </nav>
-
-    <nav class="section-links" aria-label="On this page">
-      <a href="#overview">Design</a><a href="#next-phase">Trajectory</a><a href="#p-control">Control</a><a href="#joint-loads">Results</a><a href="#recordings">Media</a>
-    </nav>
-    <section id="overview" aria-labelledby="overview-title">
-      <h2 id="overview-title">Design</h2>
-      <p>Three links (80, 50, and 15 cm) move a 10 cm sphere between fixed obstacles. The wrist points straight down at pickup and drop-off to reach into the gaps.</p>
-      <p>I used inverse kinematics to solve the two poses and checked them in Simscape.</p>
-<details class="content-details"><summary>Pickup, drop-off, and inverse kinematics</summary>
-<div class="details-body">
-<p>Tip targets: (52.5, 5) cm for pickup and (82.5, 5) cm for drop-off. In <code>CalcQ.m</code>, I worked back to the wrist position and used the law of cosines to solve the shoulder and elbow angles.</p>
-<pre><code>q1 = alpha + beta;
+    <!-- SHEET 02 · KINEMATICS -->
+    <section class="scene" id="overview" data-sheet="2" aria-labelledby="overview-title">
+      <div class="scene-inner">
+        <p class="eyebrow">Sheet 02 · Kinematics</p>
+        <h2 id="overview-title">Design</h2>
+        <div class="dimension" aria-hidden="true"></div>
+        <div class="split">
+          <div class="lead-copy reveal">
+            <p>Three links (80, 50, and 15 cm) move a 10 cm sphere between fixed obstacles. The wrist points straight down at pickup and drop-off to reach into the gaps.</p>
+            <p>I used inverse kinematics to solve the two poses and checked them in Simscape.</p>
+            <p>Tip targets: (52.5, 5) cm for pickup and (82.5, 5) cm for drop-off. In <code>CalcQ.m</code>, I worked back to the wrist position and used the law of cosines to solve the shoulder and elbow angles.</p>
+            <pre><code>q1 = alpha + beta;
 q2 = theta2 - 180;
 q3 = angle_of_attack - q1 - q2;</code></pre>
-<p><code>CoverTaskSpaces.m</code> sweeps the shoulder and elbow while adjusting the wrist so the joint angles sum to −90°.</p>
-<div class="media-grid">
-<figure>
-          <img src="assets/robotics-pickup.png" width="777" height="619" loading="lazy" alt="Arm tip pointing down between the first and second obstacles">
-          <figcaption>Pickup at x = 52.5 cm</figcaption>
-        </figure>
-<figure>
-          <img src="assets/robotics-dropoff-front.png" width="352" height="249" loading="lazy" alt="Arm extended to the right with its tip between the second and third obstacles">
-          <figcaption>Drop-off at x = 82.5 cm</figcaption>
-        </figure>
-</div>
-</div></details><details class="content-details" id="simscape"><summary>Initial Simscape model</summary>
-<div class="details-body">
-<p>Rigid transforms position the obstacles. The arm branch connects the base, shoulder, elbow, and wrist; constant-angle inputs set the initial poses.</p><figure>
-        <a href="assets/robotics-wiring.png" aria-label="Open full-size Simscape wiring diagram">
-          <img src="assets/robotics-wiring.png" width="1384" height="529" loading="lazy" alt="Simscape model with three fixed obstacle blocks above the shoulder, elbow, and wrist joint chain">
-        </a>
-        <figcaption>Simscape Multibody model · Select the diagram to view it at full size.</figcaption>
-      </figure>
-</div></details>
-    </section>
-    <section id="next-phase" aria-labelledby="next-phase-title">
-      <h2 id="next-phase-title">Trajectory</h2>
-      <p>I designed the path in Desmos, sampled 1,000 points in MATLAB, and converted each point into joint angles. Time-series inputs then drive the Simscape model between x = 52.5 and 82.5 cm.</p>
-<figure><a href="assets/planar/report-p1-2.jpg"><img src="assets/planar/report-p1-2.jpg" loading="lazy" alt="MATLAB visualization of the planned arm motion."></a><figcaption>MATLAB visualization of the planned arm motion.</figcaption></figure><details class="content-details"><summary>Path equation and Desmos plot</summary>
-<div class="details-body">
-<p>Implemented in <code>TrajectoryPlanner.m</code>, with positions in centimeters:</p>
-<pre><code>N = 1000;
-x = linspace(52.5, 82.5, N);
-y = 28 - (x - 67.5).^6 / 495244.565217 + 10.5;</code></pre><figure><a href="assets/planar/report-p1-3.png"><img src="assets/planar/report-p1-3.png" loading="lazy" alt="Trajectory designed in Desmos."></a><figcaption>Trajectory designed in Desmos.</figcaption></figure>
-</div></details>
-    </section>
-    <section id="p-control" aria-labelledby="p-control-title">
-      <h2 id="p-control-title">Control</h2>
-      <p>I replaced prescribed joint motion with motor models and position feedback. P control followed the commanded motion but left tracking error, so I added integral feedback using a PID block set to PI.</p>
-      <p>The proportional gains stayed the same while I tuned the integral term. The report includes response plots, but no numerical P-versus-PI error comparison.</p>
-<details class="content-details"><summary>Motor model and controller diagrams</summary>
-<div class="details-body">
-<p>The motor model includes resistance, inductance, friction, and current measurement. Each controller converts joint-position error into voltage; the shoulder P gain shown is 2.8.</p><figure><a href="assets/planar/complete-model.png"><img src="assets/planar/complete-model.png" loading="lazy" alt="Complete Simscape model with shoulder, elbow, and wrist motor feedback loops."></a><figcaption>Complete Simscape model with shoulder, elbow, and wrist motor feedback loops.</figcaption></figure><div class="media-grid">
-<figure><a href="assets/planar/motor-model.png"><img src="assets/planar/motor-model.png" loading="lazy" alt="Motor subsystem: electrical circuit and rotational mechanics."></a><figcaption>Motor subsystem: electrical circuit and rotational mechanics.</figcaption></figure>
-<figure><a href="assets/planar/p-controller.png"><img src="assets/planar/p-controller.png" loading="lazy" alt="Shoulder P controller: desired position minus measured position, multiplied by the gain."></a><figcaption>Shoulder P controller: desired position minus measured position, multiplied by the gain.</figcaption></figure>
-</div><figure><a href="assets/planar/report-p6-1.png"><img src="assets/planar/report-p6-1.png" loading="lazy" alt="PI feedback implementation using the PID block configured for proportional and integral control."></a><figcaption>PI feedback implementation using the PID block configured for proportional and integral control.</figcaption></figure>
-</div></details><details class="content-details"><summary>P control: desired vs. actual joint positions</summary>
-<div class="details-body">
-<p>Some plots use different axis scales, so these comparisons are qualitative. The wrist reference is plotted in MATLAB.</p><h3>Shoulder</h3><div class="media-grid">
-<figure><a href="assets/planar/report-p4-3.png"><img src="assets/planar/report-p4-3.png" loading="lazy" alt="Shoulder: desired position."></a><figcaption>Shoulder: desired position.</figcaption></figure>
-<figure><a href="assets/planar/report-p4-4.png"><img src="assets/planar/report-p4-4.png" loading="lazy" alt="Shoulder: actual position with P control."></a><figcaption>Shoulder: actual position with P control.</figcaption></figure>
-</div><h3>Elbow</h3><div class="media-grid">
-<figure><a href="assets/planar/report-p5-1.png"><img src="assets/planar/report-p5-1.png" loading="lazy" alt="Elbow: desired position."></a><figcaption>Elbow: desired position.</figcaption></figure>
-<figure><a href="assets/planar/report-p5-2.png"><img src="assets/planar/report-p5-2.png" loading="lazy" alt="Elbow: actual position with P control."></a><figcaption>Elbow: actual position with P control.</figcaption></figure>
-</div><h3>Wrist</h3><div class="media-grid">
-<figure><a href="assets/planar/report-p5-3.png"><img src="assets/planar/report-p5-3.png" loading="lazy" alt="Wrist: desired position."></a><figcaption>Wrist: desired position.</figcaption></figure>
-<figure><a href="assets/planar/report-p5-4.png"><img src="assets/planar/report-p5-4.png" loading="lazy" alt="Wrist: actual position with P control."></a><figcaption>Wrist: actual position with P control.</figcaption></figure>
-</div>
-</div></details><details class="content-details" id="pi-control"><summary>PI control: actual joint positions</summary>
-<div class="details-body">
-<div class="media-grid">
-<figure><a href="assets/planar/report-p7-2.png"><img src="assets/planar/report-p7-2.png" loading="lazy" alt="Shoulder position with PI control."></a><figcaption>Shoulder position with PI control.</figcaption></figure>
-<figure><a href="assets/planar/report-p7-3.png"><img src="assets/planar/report-p7-3.png" loading="lazy" alt="Elbow position with PI control."></a><figcaption>Elbow position with PI control.</figcaption></figure>
-<figure><a href="assets/planar/report-p7-4.png"><img src="assets/planar/report-p7-4.png" loading="lazy" alt="Wrist position with PI control."></a><figcaption>Wrist position with PI control.</figcaption></figure>
-</div>
-</div></details>
-    </section>
-    <section id="joint-loads" aria-labelledby="joint-loads-title">
-      <h2 id="joint-loads-title">Results</h2>
-      <p>With PLA density set to 1.24 g/cm³, the shoulder carried the highest reported peak torque and mechanical power. These loads were measured with the prescribed joint trajectories.</p>
-<div class="table-scroll"><table><caption>Reported mechanical loads for the planned trajectory</caption><thead><tr><th scope="col">Joint</th><th scope="col">Peak torque (N·m)</th><th scope="col">Peak power (W)</th><th scope="col">Average power (W)</th></tr></thead><tbody>
-      <tr><th scope="row">Shoulder</th><td>578.1191</td><td>14.9832</td><td>−1.4928</td></tr>
-      <tr><th scope="row">Elbow</th><td>154.4242</td><td>4.68012</td><td>1.1707</td></tr>
-      <tr><th scope="row">Wrist</th><td>6.5937</td><td>0.14098</td><td>−4.0726 × 10⁻⁴</td></tr>
-      </tbody></table></div><details class="content-details"><summary>Mechanical power plots</summary>
-<div class="details-body">
-<p>Signed power values are preserved from the simulation.</p><div class="media-grid">
-<figure><a href="assets/planar/report-p2-4.png"><img src="assets/planar/report-p2-4.png" loading="lazy" alt="Shoulder mechanical power."></a><figcaption>Shoulder mechanical power.</figcaption></figure>
-<figure><a href="assets/planar/report-p2-3.png"><img src="assets/planar/report-p2-3.png" loading="lazy" alt="Elbow mechanical power."></a><figcaption>Elbow mechanical power.</figcaption></figure>
-<figure><a href="assets/planar/report-p2-2.png"><img src="assets/planar/report-p2-2.png" loading="lazy" alt="Wrist mechanical power."></a><figcaption>Wrist mechanical power.</figcaption></figure>
-</div>
-</div></details>
-    </section>
-    <section id="recordings" aria-labelledby="recordings-title">
-      <h2 id="recordings-title">Media & report</h2>
-      <p>Additional simulation views, recordings, and the full project write-up.</p>
-<details class="content-details"><summary>PI-control simulation</summary>
-<div class="details-body"><figure><img src="assets/planar/pi-control-side.gif" width="400" height="273" loading="lazy" alt="Planar arm moving between obstacles with PI feedback control"><figcaption>The arm running with PI feedback control.</figcaption></figure></div>
-</details><details class="content-details"><summary>P-control animations</summary>
-<div class="details-body">
-<div class="media-grid">
-<figure><a href="assets/planar/p-control-isometric.gif"><img src="assets/planar/p-control-isometric.gif" loading="lazy" alt="P-control simulation, isometric view."></a><figcaption>P-control simulation, isometric view.</figcaption></figure>
-<figure><a href="assets/planar/p-control-side.gif"><img src="assets/planar/p-control-side.gif" loading="lazy" alt="P-control simulation, side view."></a><figcaption>P-control simulation, side view.</figcaption></figure>
-</div>
-</div></details><details class="content-details"><summary>Simulation recordings</summary>
-<div class="details-body">
-<div class="media-grid">
-<figure><video controls playsinline preload="none" poster="assets/planar/report-p2-1.png"><source src="assets/planar/model-recording.mp4" type="video/mp4"></video><figcaption>Multibody Explorer recording · <a href="assets/planar/model-recording.mp4" download>Download video</a></figcaption></figure>
-<figure><video controls playsinline preload="none" poster="assets/planar/report-p2-1.png"><source src="assets/planar/p-control-right.mp4" type="video/mp4"></video><figcaption>P-controller right-view recording · <a href="assets/planar/p-control-right.mp4" download>Download video</a></figcaption></figure>
-<figure><video controls playsinline preload="none" poster="assets/planar/report-p2-1.png"><source src="assets/planar/p-control-recording.mp4" type="video/mp4"></video><figcaption>Additional controller simulation recording · <a href="assets/planar/p-control-recording.mp4" download>Download video</a></figcaption></figure>
-</div>
-</div></details><details class="content-details"><summary>Full model screenshot</summary>
-<div class="details-body">
-<figure><a href="assets/planar/model-view.png"><img src="assets/planar/model-view.png" loading="lazy" alt="Full Multibody Explorer view of the arm and obstacle layout."></a><figcaption>Full Multibody Explorer view of the arm and obstacle layout.</figcaption></figure>
-</div></details><nav class="resource-links" aria-label="Downloads"><a href="assets/planar/project-part-2.pdf" download>Download Part 2 report</a></nav>
+          </div>
+          <div class="reveal">
+            <div class="fig-grid">
+              <figure>
+                <div class="plate"><img src="assets/robotics-pickup.png" width="777" height="619" loading="lazy" alt="Arm tip pointing down between the first and second obstacles"></div>
+                <figcaption><b>FIG 2.1</b>Pickup at x = 52.5 cm</figcaption>
+              </figure>
+              <figure>
+                <div class="plate"><img src="assets/robotics-dropoff-front.png" width="352" height="249" loading="lazy" alt="Arm extended to the right with its tip between the second and third obstacles"></div>
+                <figcaption><b>FIG 2.2</b>Drop-off at x = 82.5 cm</figcaption>
+              </figure>
+            </div>
+            <p class="compare-note" style="margin-top:16px"><code>CoverTaskSpaces.m</code> sweeps the shoulder and elbow while adjusting the wrist so the joint angles sum to −90°.</p>
+            <details class="content-details" id="simscape"><summary>Initial Simscape model</summary>
+              <div class="details-body">
+                <p>Rigid transforms position the obstacles. The arm branch connects the base, shoulder, elbow, and wrist; constant-angle inputs set the initial poses.</p>
+                <figure>
+                  <div class="plate"><a href="assets/robotics-wiring.png" aria-label="Open full-size Simscape wiring diagram"><img src="assets/robotics-wiring.png" width="1384" height="529" loading="lazy" alt="Simscape model with three fixed obstacle blocks above the shoulder, elbow, and wrist joint chain"></a></div>
+                  <figcaption><b>FIG 2.3</b>Simscape Multibody model · Select the diagram to view it at full size.</figcaption>
+                </figure>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <footer aria-label="Project navigation">
-      <a class="button primary" href="index.html#projects">Back to projects</a>
-      <a class="text-link" href="https://stirring-track-6b6.notion.site/V1-Robotic-Arm-3c9e22ea196780d38880dfa74419b0a4?pvs=143">HONG MK1</a>
-      <a class="text-link" href="hong-mk2.html">HONG MK2</a>
-    </footer>
+    <!-- SHEET 03 · TRAJECTORY -->
+    <section class="scene" id="next-phase" data-sheet="3" aria-labelledby="next-phase-title">
+      <div class="scene-inner">
+        <p class="eyebrow">Sheet 03 · Path planning</p>
+        <h2 id="next-phase-title">Trajectory</h2>
+        <div class="dimension" aria-hidden="true"></div>
+        <div class="split">
+          <div class="lead-copy reveal">
+            <p>I designed the path in Desmos, sampled 1,000 points in MATLAB, and converted each point into joint angles. Time-series inputs then drive the Simscape model between x = 52.5 and 82.5 cm.</p>
+            <p>Implemented in <code>TrajectoryPlanner.m</code>, with positions in centimeters:</p>
+            <pre><code>N = 1000;
+x = linspace(52.5, 82.5, N);
+y = 28 - (x - 67.5).^6 / 495244.565217 + 10.5;</code></pre>
+          </div>
+          <div class="reveal">
+            <div class="fig-grid">
+              <figure>
+                <div class="plate"><a href="assets/planar/report-p1-2.jpg"><img src="assets/planar/report-p1-2.jpg" loading="lazy" alt="MATLAB visualization of the planned arm motion."></a></div>
+                <figcaption><b>FIG 3.1</b>MATLAB visualization of the planned arm motion.</figcaption>
+              </figure>
+              <figure>
+                <div class="plate"><a href="assets/planar/report-p1-3.png"><img src="assets/planar/report-p1-3.png" loading="lazy" alt="Trajectory designed in Desmos."></a></div>
+                <figcaption><b>FIG 3.2</b>Trajectory designed in Desmos.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHEET 04 · CONTROL: P and PI plots side by side. -->
+    <section class="scene" id="p-control" data-sheet="4" aria-labelledby="p-control-title">
+      <div class="scene-inner">
+        <p class="eyebrow">Sheet 04 · Feedback</p>
+        <h2 id="p-control-title">Control</h2>
+        <div class="dimension" aria-hidden="true"></div>
+        <div class="split">
+          <div class="lead-copy reveal">
+            <p>I replaced prescribed joint motion with motor models and position feedback. P control followed the commanded motion but left tracking error, so I added integral feedback using a PID block set to PI.</p>
+            <p>The proportional gains stayed the same while I tuned the integral term. The report includes response plots, but no numerical P-versus-PI error comparison.</p>
+            <p class="compare-note">Some plots use different axis scales, so these comparisons are qualitative.</p>
+          </div>
+          <div class="reveal" id="pi-control">
+            <div class="compare" role="group" aria-label="Actual joint position under P and PI control">
+              <span class="corner"></span><span class="col-head">P control</span><span class="col-head">PI control</span>
+
+              <span class="row-head">Shoulder</span>
+              <figure class="plate"><a href="assets/planar/report-p4-4.png"><img src="assets/planar/report-p4-4.png" loading="lazy" alt="Shoulder: actual position with P control."></a></figure>
+              <figure class="plate"><a href="assets/planar/report-p7-2.png"><img src="assets/planar/report-p7-2.png" loading="lazy" alt="Shoulder position with PI control."></a></figure>
+
+              <span class="row-head">Elbow</span>
+              <figure class="plate"><a href="assets/planar/report-p5-2.png"><img src="assets/planar/report-p5-2.png" loading="lazy" alt="Elbow: actual position with P control."></a></figure>
+              <figure class="plate"><a href="assets/planar/report-p7-3.png"><img src="assets/planar/report-p7-3.png" loading="lazy" alt="Elbow position with PI control."></a></figure>
+
+              <span class="row-head">Wrist</span>
+              <figure class="plate"><a href="assets/planar/report-p5-4.png"><img src="assets/planar/report-p5-4.png" loading="lazy" alt="Wrist: actual position with P control."></a></figure>
+              <figure class="plate"><a href="assets/planar/report-p7-4.png"><img src="assets/planar/report-p7-4.png" loading="lazy" alt="Wrist position with PI control."></a></figure>
+            </div>
+
+            <details class="content-details"><summary>Motor model and controller diagrams</summary>
+              <div class="details-body">
+                <p>The motor model includes resistance, inductance, friction, and current measurement. Each controller converts joint-position error into voltage; the shoulder P gain shown is 2.8.</p>
+                <figure><div class="plate"><a href="assets/planar/complete-model.png"><img src="assets/planar/complete-model.png" loading="lazy" alt="Complete Simscape model with shoulder, elbow, and wrist motor feedback loops."></a></div><figcaption><b>FIG 4.1</b>Complete Simscape model with shoulder, elbow, and wrist motor feedback loops.</figcaption></figure>
+                <div class="fig-grid" style="margin-top:18px">
+                  <figure><div class="plate"><a href="assets/planar/motor-model.png"><img src="assets/planar/motor-model.png" loading="lazy" alt="Motor subsystem: electrical circuit and rotational mechanics."></a></div><figcaption><b>FIG 4.2</b>Motor subsystem: electrical circuit and rotational mechanics.</figcaption></figure>
+                  <figure><div class="plate"><a href="assets/planar/p-controller.png"><img src="assets/planar/p-controller.png" loading="lazy" alt="Shoulder P controller: desired position minus measured position, multiplied by the gain."></a></div><figcaption><b>FIG 4.3</b>Shoulder P controller: desired position minus measured position, multiplied by the gain.</figcaption></figure>
+                </div>
+                <figure><div class="plate"><a href="assets/planar/report-p6-1.png"><img src="assets/planar/report-p6-1.png" loading="lazy" alt="PI feedback implementation using the PID block configured for proportional and integral control."></a></div><figcaption><b>FIG 4.4</b>PI feedback implementation using the PID block configured for proportional and integral control.</figcaption></figure>
+              </div>
+            </details>
+            <details class="content-details"><summary>Desired joint positions (reference)</summary>
+              <div class="details-body">
+                <p>The wrist reference is plotted in MATLAB.</p>
+                <div class="fig-grid">
+                  <figure><div class="plate"><a href="assets/planar/report-p4-3.png"><img src="assets/planar/report-p4-3.png" loading="lazy" alt="Shoulder: desired position."></a></div><figcaption><b>REF</b>Shoulder: desired position.</figcaption></figure>
+                  <figure><div class="plate"><a href="assets/planar/report-p5-1.png"><img src="assets/planar/report-p5-1.png" loading="lazy" alt="Elbow: desired position."></a></div><figcaption><b>REF</b>Elbow: desired position.</figcaption></figure>
+                  <figure><div class="plate"><a href="assets/planar/report-p5-3.png"><img src="assets/planar/report-p5-3.png" loading="lazy" alt="Wrist: desired position."></a></div><figcaption><b>REF</b>Wrist: desired position.</figcaption></figure>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHEET 05 · RESULTS -->
+    <section class="scene" id="joint-loads" data-sheet="5" aria-labelledby="joint-loads-title">
+      <div class="scene-inner">
+        <p class="eyebrow">Sheet 05 · Loads</p>
+        <h2 id="joint-loads-title">Results</h2>
+        <div class="dimension" aria-hidden="true"></div>
+        <p class="reveal">With PLA density set to 1.24 g/cm³, the shoulder carried the highest reported peak torque and mechanical power. These loads were measured with the prescribed joint trajectories.</p>
+        <div class="stat-row reveal">
+          <div class="stat"><small>Shoulder peak torque</small><b>578.1<i>N·m</i></b><em>Highest of the three joints</em></div>
+          <div class="stat"><small>Shoulder peak power</small><b>14.98<i>W</i></b><em>Elbow 4.68 W · Wrist 0.14 W</em></div>
+          <div class="stat"><small>Wrist peak torque</small><b>6.59<i>N·m</i></b><em>Lightest load in the chain</em></div>
+        </div>
+        <div class="table-scroll reveal"><table><caption>Reported mechanical loads for the planned trajectory</caption><thead><tr><th scope="col">Joint</th><th scope="col">Peak torque (N·m)</th><th scope="col">Peak power (W)</th><th scope="col">Average power (W)</th></tr></thead><tbody>
+          <tr><th scope="row">Shoulder</th><td>578.1191</td><td>14.9832</td><td>−1.4928</td></tr>
+          <tr><th scope="row">Elbow</th><td>154.4242</td><td>4.68012</td><td>1.1707</td></tr>
+          <tr><th scope="row">Wrist</th><td>6.5937</td><td>0.14098</td><td>−4.0726 × 10⁻⁴</td></tr>
+        </tbody></table></div>
+        <p class="compare-note">Signed power values are preserved from the simulation.</p>
+        <div class="fig-grid reveal">
+          <figure><div class="plate"><a href="assets/planar/report-p2-4.png"><img src="assets/planar/report-p2-4.png" loading="lazy" alt="Shoulder mechanical power."></a></div><figcaption><b>FIG 5.1</b>Shoulder mechanical power.</figcaption></figure>
+          <figure><div class="plate"><a href="assets/planar/report-p2-3.png"><img src="assets/planar/report-p2-3.png" loading="lazy" alt="Elbow mechanical power."></a></div><figcaption><b>FIG 5.2</b>Elbow mechanical power.</figcaption></figure>
+          <figure><div class="plate"><a href="assets/planar/report-p2-2.png"><img src="assets/planar/report-p2-2.png" loading="lazy" alt="Wrist mechanical power."></a></div><figcaption><b>FIG 5.3</b>Wrist mechanical power.</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHEET 06 · MEDIA -->
+    <section class="scene" id="recordings" data-sheet="6" aria-labelledby="recordings-title">
+      <div class="scene-inner">
+        <p class="eyebrow">Sheet 06 · Media</p>
+        <h2 id="recordings-title">Media &amp; report</h2>
+        <div class="dimension" aria-hidden="true"></div>
+        <div class="split">
+          <div class="lead-copy reveal">
+            <p>Additional simulation views, recordings, and the full project write-up.</p>
+            <div class="hero-links">
+              <a href="assets/planar/project-part-2.pdf" download>Download Part 2 report</a>
+            </div>
+          </div>
+          <div class="reveal">
+            <figure>
+              <div class="plate"><img src="assets/planar/pi-control-side.gif" width="400" height="273" loading="lazy" alt="Planar arm moving between obstacles with PI feedback control"></div>
+              <figcaption><b>SIM</b>The arm running with PI feedback control.</figcaption>
+            </figure>
+            <details class="content-details"><summary>P-control animations</summary>
+              <div class="details-body">
+                <div class="fig-grid">
+                  <figure><div class="plate"><a href="assets/planar/p-control-isometric.gif"><img src="assets/planar/p-control-isometric.gif" loading="lazy" alt="P-control simulation, isometric view."></a></div><figcaption><b>ISO</b>P-control simulation, isometric view.</figcaption></figure>
+                  <figure><div class="plate"><a href="assets/planar/p-control-side.gif"><img src="assets/planar/p-control-side.gif" loading="lazy" alt="P-control simulation, side view."></a></div><figcaption><b>SIDE</b>P-control simulation, side view.</figcaption></figure>
+                </div>
+              </div>
+            </details>
+            <details class="content-details"><summary>Simulation recordings</summary>
+              <div class="details-body">
+                <div class="fig-grid">
+                  <figure><div class="plate"><video controls playsinline preload="none" poster="assets/planar/report-p2-1.png"><source src="assets/planar/model-recording.mp4" type="video/mp4"></video></div><figcaption>Multibody Explorer recording · <a href="assets/planar/model-recording.mp4" download>Download video</a></figcaption></figure>
+                  <figure><div class="plate"><video controls playsinline preload="none" poster="assets/planar/report-p2-1.png"><source src="assets/planar/p-control-right.mp4" type="video/mp4"></video></div><figcaption>P-controller right-view recording · <a href="assets/planar/p-control-right.mp4" download>Download video</a></figcaption></figure>
+                  <figure><div class="plate"><video controls playsinline preload="none" poster="assets/planar/report-p2-1.png"><source src="assets/planar/p-control-recording.mp4" type="video/mp4"></video></div><figcaption>Additional controller simulation recording · <a href="assets/planar/p-control-recording.mp4" download>Download video</a></figcaption></figure>
+                </div>
+              </div>
+            </details>
+            <details class="content-details"><summary>Full model screenshot</summary>
+              <div class="details-body">
+                <figure><div class="plate"><a href="assets/planar/model-view.png"><img src="assets/planar/model-view.png" loading="lazy" alt="Full Multibody Explorer view of the arm and obstacle layout."></a></div><figcaption><b>MODEL</b>Full Multibody Explorer view of the arm and obstacle layout.</figcaption></figure>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <div class="title-block" aria-label="Drawing information">
+          <div>Project<b>Planar manipulator</b></div>
+          <div>Course<b>ME 3460</b></div>
+          <div>Material<b>PLA · 1.24 g/cm³</b></div>
+          <div>Drawn by<b>James Qin</b></div>
+        </div>
+
+        <footer class="scene-footer" aria-label="Project navigation">
+          <a class="btn" href="index.html#projects">Back to projects</a>
+          <a href="https://stirring-track-6b6.notion.site/V1-Robotic-Arm-3c9e22ea196780d38880dfa74419b0a4?pvs=143">HONG MK1</a>
+          <a href="hong-mk2.html">HONG MK2</a>
+        </footer>
+      </div>
+    </section>
   </main>
   <script src="content-details.js" defer></script>
+  <script src="planar-blueprint.js" defer></script>
   <script src="assets/planar/cad/viewer.bundle.js" defer></script>
 </body>
 </html>
