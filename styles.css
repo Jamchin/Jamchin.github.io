@@ -304,6 +304,8 @@ main {
   pointer-events: none;
 }
 .hero-art img {
+  /* Keep the welcome copy readable over the simulation’s white background. */
+  filter: brightness(0.28);
   position: absolute;
   width: 100%;
   height: auto;

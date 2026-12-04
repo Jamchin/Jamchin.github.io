@@ -192,7 +192,7 @@ const toggle = document.querySelector("#motion-toggle");
 function setMotion(paused) {
   motionPaused = paused;
   document.body.classList.toggle("motion-paused", paused);
-  document.querySelector("#rover").src = paused ? "assets/mars-rover-still.jpg" : "assets/mars-rover.gif";
+  document.querySelector("#rover").src = paused ? "assets/planar/pi-control-still.png" : "assets/planar/pi-control-side.gif";
   toggle.textContent = paused ? "Play animation ▷" : "Pause animation Ⅱ";
   toggle.setAttribute("aria-pressed", String(paused));
   document.documentElement.style.scrollBehavior = paused ? "auto" : "";
