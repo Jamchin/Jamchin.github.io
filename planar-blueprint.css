@@ -163,10 +163,32 @@ code { font-family: var(--mono); font-size: 0.88em; color: var(--accent); }
 .cad-panel button[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
 .cad-panel .cad-hotspot { text-transform: none; letter-spacing: 0; font-family: var(--sans); }
 /* Selected joint labels and the camera buttons sit on the light canvas; cad-viewer.css colors them in coral and grey. */
-.project .cad-heading h2, .cad-heading h2 { font: 600 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin: 0; }
+.project .cad-heading h2, .cad-heading h2 { font: 600 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin: 0; white-space: nowrap; }
 .cad-viewport { height: clamp(340px, 54vh, 620px); border-block: 1px solid var(--line); }
 .cad-part-info h3 { font: 600 0.8rem/1.3 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; }
 .cad-part-info p { min-height: 3.1em; }
+
+/* "IK / Control sim" in the toolbar swaps the 3D model for the simulation GIF (planar-blueprint.js).
+   Both views share one grid cell, so the panel keeps its height when you switch and the
+   3D view keeps its size while it's out of sight. */
+html:not(.js) [data-sim-toggle], html:not(.js) .cad-sim { display: none; }
+.cad-views { display: grid; }
+.cad-views > .cad-view { grid-area: 1 / 1; min-width: 0; }
+.cad-views > .cad-view[hidden] { display: block; visibility: hidden; }
+.cad-sim-stage {
+  --stage-h: clamp(340px, 54vh, 620px); /* same as .cad-viewport */
+  height: var(--stage-h);
+  display: grid; place-items: center; overflow: hidden;
+  border-block: 1px solid var(--line);
+  background: #fdfcfd; /* the GIF's own background */
+}
+/* As large as fits, in the GIF's 400 × 252 shape; the inset trims the screen capture's grey edge lines. */
+.cad-sim-stage img { width: min(100%, var(--stage-h) * 400 / 252, 900px); height: auto; aspect-ratio: 400 / 252; clip-path: inset(0.5% 0.3%); }
+.cad-sim-info { padding: 18px 20px 8px; }
+.cad-sim-info a { color: var(--accent); text-underline-offset: 3px; }
+@media (max-width: 600px) {
+  .cad-sim-info { padding: 14px 14px 4px; }
+}
 .hero-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .hero-links a {
   display: inline-flex; align-items: center; gap: 8px;

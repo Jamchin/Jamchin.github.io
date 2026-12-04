@@ -31,6 +31,35 @@
     document.querySelectorAll(".split > .lead-copy").forEach((el) => sizer.observe(el));
   }
 
+  // "IK / Control sim" swaps the 3D model for the simulation GIF; pressing it again, or any of the
+  // assembly buttons, brings the model back. It and Exploded view turn each other off: opening the
+  // sim puts the exploded model back together. The GIF only downloads the first time it's shown.
+  const viewer = document.querySelector("#cad-viewer");
+  const simButton = viewer && viewer.querySelector("[data-sim-toggle]");
+  if (simButton) {
+    const cadView = viewer.querySelector("#cad-view-cad");
+    const simView = viewer.querySelector("#cad-view-sim");
+    const gif = simView.querySelector("img[data-sim-src]");
+    const explode = viewer.querySelector('[data-cad-action="explode"]');
+    let quiet = false; // set while this code presses Exploded view itself
+    const showSim = (on) => {
+      viewer.dataset.view = on ? "sim" : "cad";
+      simButton.setAttribute("aria-pressed", String(on));
+      cadView.hidden = on;
+      simView.hidden = !on;
+      if (on && !gif.getAttribute("src")) gif.src = gif.dataset.simSrc;
+      if (on && explode && explode.getAttribute("aria-pressed") === "true") {
+        quiet = true;
+        explode.click(); // the 3D viewer reassembles the model
+        quiet = false;
+      }
+    };
+    simButton.addEventListener("click", () => showSim(simButton.getAttribute("aria-pressed") !== "true"));
+    viewer.querySelectorAll(".cad-toolbar [data-cad-action]").forEach((button) => button.addEventListener("click", () => {
+      if (!quiet) showSim(false);
+    }));
+  }
+
   // Fade-up reveal. Anything already in view on load is shown immediately.
   const items = [...document.querySelectorAll(".reveal")];
   if (reduce || !("IntersectionObserver" in window)) { items.forEach((el) => el.classList.add("in")); return; }

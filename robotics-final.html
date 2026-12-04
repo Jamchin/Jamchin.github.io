@@ -60,15 +60,19 @@
           <span class="scroll-cue">Scroll for the build</span>
         </div>
 
-        <div class="cad-panel" id="cad-viewer" data-ready="false" role="region" aria-label="Interactive planar arm assembly">
+        <div class="cad-panel" id="cad-viewer" data-ready="false" data-view="cad" role="region" aria-label="Planar arm assembly and simulation">
           <div class="cad-heading">
-            <h2>Explore the assembly</h2>
-            <div class="cad-toolbar cad-live-only" role="group" aria-label="Assembly view controls">
-              <button type="button" data-cad-action="explode" aria-pressed="false">Exploded view</button>
-              <button type="button" data-cad-action="labels" aria-pressed="true">Labels</button>
-              <button type="button" data-cad-action="reset">Reset view</button>
+            <h2>Explore the simulation</h2>
+            <div class="cad-toolbar" role="group" aria-label="View controls">
+              <button class="cad-live-only" type="button" data-cad-action="explode" aria-pressed="false">Exploded view</button>
+              <button class="cad-live-only" type="button" data-cad-action="labels" aria-pressed="true">Labels</button>
+              <button class="cad-live-only" type="button" data-cad-action="reset">Reset view</button>
+              <!-- Swaps the 3D model for the simulation GIF and back (planar-blueprint.js). Shown even if the 3D view can't load. -->
+              <button type="button" data-sim-toggle aria-pressed="false" aria-controls="cad-view-sim">IK / Control sim</button>
             </div>
           </div>
+          <div class="cad-views">
+          <div class="cad-view" id="cad-view-cad">
           <div class="cad-viewport" data-cad-viewport>
             <img class="cad-fallback" src="assets/planar/report-p1-1.jpg" alt="Simulation preview of the planar arm, available when the interactive CAD view cannot load">
             <canvas class="cad-canvas cad-live-only" tabindex="0" role="group" aria-roledescription="3D model" aria-label="Planar arm. Arrow keys rotate; plus and minus zoom; Home resets; Escape clears selection." aria-describedby="cad-help"></canvas>
@@ -99,6 +103,18 @@
           </div>
           <p class="cad-status" data-cad-status role="status">Simulation preview. The interactive assembly will appear when ready.</p>
           <noscript><p class="cad-status">Enable JavaScript to rotate and inspect the CAD assembly. The simulation and report remain available below.</p></noscript>
+          </div>
+          <div class="cad-view cad-sim" id="cad-view-sim" hidden>
+            <!-- The GIF loads the first time it's shown (planar-blueprint.js), so it costs nothing until then. -->
+            <div class="cad-sim-stage">
+              <img data-sim-src="assets/planar/p-control-isometric.gif" width="400" height="252" alt="Isometric Simscape view: the three-link arm carries the part from the gap between the first two obstacles to the gap between the last two.">
+            </div>
+            <div class="cad-sim-info cad-part-info">
+              <h3>Simscape simulation</h3>
+              <p>Isometric view. The joints follow the IK trajectory from pickup to drop-off, driven by the P controllers in <a href="#p-control">Control</a>.</p>
+            </div>
+          </div>
+          </div>
         </div>
       </div>
     </section>

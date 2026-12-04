@@ -3,7 +3,7 @@
    firestore.rules, setup steps in README → "Views, likes and comments".
    Pages opt in with these attributes:
      data-engage-bar="id" data-track   views and a like button; data-track counts the visit
-     data-engage-stats="id"            view and like counts (homepage cards)
+     data-engage-stats="id"            views and a like button (homepage cards); data-title names the project
      data-engage-talk="id"             top comment and links to the comments page (homepage cards)
      data-engage-open="id"             counts a view when the link is opened (projects hosted elsewhere)
      data-engage-comments="id"         comments; data-mode="preview" on a project page, "all" on comments.html
@@ -164,17 +164,49 @@
     return (await fb.fs.getCountFromServer(projectCol(pid, "likes"))).data().count;
   }
 
-  // Homepage cards: an eye with the view count and a thumb with the like count.
+  // A Like button for one project: one like per visitor. It changes at once and changes back if saving fails.
+  function likeButton(pid, liked, total, label) {
+    const { fs } = fb;
+    let busy = false;
+    const number = el("b", "engage-like-count");
+    const like = button("engage-like");
+    like.append(icon("thumb"), el("span", "", "Like"), number);
+    const paint = () => {
+      like.setAttribute("aria-pressed", String(liked));
+      number.textContent = compact.format(total);
+      like.title = `${count(total, "like")}${liked ? " · you liked this" : ""}`;
+      like.setAttribute("aria-label", `${label}, ${count(total, "like")}`);
+    };
+    like.addEventListener("click", async () => {
+      if (busy) return;
+      busy = true;
+      liked = !liked;
+      total += liked ? 1 : -1;
+      paint();
+      try {
+        const ref = projectDoc(pid, "likes", user.uid);
+        if (liked) await fs.setDoc(ref, { at: fs.serverTimestamp() });
+        else await fs.deleteDoc(ref);
+      } catch {
+        liked = !liked;
+        total += liked ? 1 : -1;
+        paint();
+      }
+      busy = false;
+    });
+    paint();
+    return like;
+  }
+
+  // Homepage cards: an eye with the view count, and a Like button so visitors can like without opening the project.
   async function mountStats(node) {
     const pid = node.dataset.engageStats;
-    const [stats, likes] = await Promise.all([viewStats(pid), likeCount(pid)]);
-    const stat = (name, n, one, many) => {
-      const part = el("span", "card-stat");
-      part.append(icon(name), el("span", "", compact.format(n)), el("span", "engage-sr", ` ${n === 1 ? one : many}`));
-      return part;
-    };
-    node.replaceChildren(stat("eye", stats.views, "view", "views"), stat("thumb", likes, "like", "likes"));
-    node.title = `${viewsLabel(stats)} · ${count(likes, "like")}`;
+    const [stats, likes, mine] = await Promise.all([viewStats(pid), likeCount(pid), fb.fs.getDoc(projectDoc(pid, "likes", user.uid))]);
+    const views = el("span", "card-views");
+    views.append(icon("eye"), el("span", "", compact.format(stats.views)), el("span", "engage-sr", stats.views === 1 ? " view" : " views"));
+    views.title = viewsLabel(stats);
+    const label = node.dataset.title ? `Like ${node.dataset.title}` : "Like this project";
+    node.replaceChildren(views, likeButton(pid, mine.exists(), likes, label));
     node.hidden = false;
   }
 
@@ -218,43 +250,11 @@
     const pid = projectOf(bar.dataset.engageBar);
     if (!PROJECT_ID.test(pid)) return;
     if (bar.hasAttribute("data-track")) await countView(pid);
-    const { fs } = fb;
-    const likeRef = projectDoc(pid, "likes", user.uid);
-    const [stats, likes, mine] = await Promise.all([viewStats(pid), likeCount(pid), fs.getDoc(likeRef)]);
-    let total = likes;
-    let liked = mine.exists();
-    let busy = false;
-
+    const [stats, likes, mine] = await Promise.all([viewStats(pid), likeCount(pid), fb.fs.getDoc(projectDoc(pid, "likes", user.uid))]);
     const views = el("span", "engage-views");
     views.append(icon("eye"), el("span", "", `${count(stats.views, "view")} · ${count(stats.people, "person", "people")}`));
     views.title = viewsLabel(stats);
-    const number = el("b", "engage-like-count");
-    const like = button("engage-like");
-    like.append(icon("thumb"), el("span", "", "Like"), number);
-    const paint = () => {
-      like.setAttribute("aria-pressed", String(liked));
-      number.textContent = compact.format(total);
-      like.title = `${count(total, "like")}${liked ? " · you liked this" : ""}`;
-      like.setAttribute("aria-label", `Like this project, ${count(total, "like")}`);
-    };
-    like.addEventListener("click", async () => {
-      if (busy) return;
-      busy = true;
-      liked = !liked;
-      total += liked ? 1 : -1;
-      paint();
-      try {
-        if (liked) await fs.setDoc(likeRef, { at: fs.serverTimestamp() });
-        else await fs.deleteDoc(likeRef);
-      } catch {
-        liked = !liked;
-        total += liked ? 1 : -1;
-        paint();
-      }
-      busy = false;
-    });
-    paint();
-    bar.replaceChildren(views, like);
+    bar.replaceChildren(views, likeButton(pid, mine.exists(), likes, "Like this project"));
     bar.hidden = false;
   }
 

@@ -92,28 +92,30 @@
   fill: color-mix(in srgb, currentColor 30%, transparent);
 }
 
-/* Homepage cards: views and likes at the end of the category line. */
-.project-info .category {
+/* Homepage cards: views and a Like button under the description, outside the card's link. */
+.card-stats {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-}
-.card-stats {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
+  margin: -6px 24px 0;
+  padding: 0 0 16px;
   color: var(--e-muted);
-  white-space: nowrap;
+  font: 12px/1.4 var(--e-mono);
+  letter-spacing: 0.04em;
 }
-.card-stat {
+.card-views {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
 }
 .card-stats .engage-icon svg {
   width: 14px;
   height: 14px;
+}
+.card-stats .engage-like {
+  min-height: 32px;
+  padding: 5px 12px;
 }
 
 /* Homepage cards: top comment and links to comments.html, under the card's link. */

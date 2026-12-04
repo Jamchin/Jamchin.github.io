@@ -56,14 +56,15 @@ SITE.projects.forEach((project, index) => {
   info.append(category, titleRow, element("p", "", project.description));
   link.append(media, info);
   card.append(link);
-  // Views, likes and the comment preview: a project's id is all it needs. engage.js fills
-  // these in once engage-config.js is set up; until then they stay hidden.
+  // Views, the Like button and the comment preview: a project's id is all it needs. engage.js
+  // fills these in once engage-config.js is set up; until then they stay hidden. They sit
+  // outside the card's link, so liking or opening the comments doesn't open the project.
   if (project.id) {
-    const stats = element("span", "card-stats");
+    const stats = element("p", "card-stats");
     stats.dataset.engageStats = project.id;
+    stats.dataset.title = project.title;
     stats.hidden = true;
-    category.append(stats);
-    // Kept outside the card's link so its own links (to comments.html) work.
+    card.append(stats);
     const talk = element("footer", "card-talk");
     talk.dataset.engageTalk = project.id;
     talk.hidden = true;

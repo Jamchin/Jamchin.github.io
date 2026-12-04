@@ -40,7 +40,7 @@ On the homepage, the résumé preview is inside Experience & education. The intr
 
 ## Views, likes and comments
 
-Every project card on the homepage shows its views and likes, and under the card, its most-upvoted comment with links to **See all comments** and **Leave a comment**. Those links open `comments.html?project=<id>`, one page shared by every project: it shows the project's views and a Like button, and lists all comments, where visitors can reply and upvote and sort by Top or Newest. For projects hosted elsewhere, such as Notion, it's where visitors like and comment, and it links out to the project.
+Every project card on the homepage shows its views and a Like button, so visitors can like a project without opening it. Under that is the card's most-upvoted comment, with links to **See all comments** and **Leave a comment**. Those links open `comments.html?project=<id>`, one page shared by every project: it shows the project's views and a Like button, and lists all comments, where visitors can reply and upvote and sort by Top or Newest. For projects hosted elsewhere, such as Notion, it's where visitors comment, and it links out to the project.
 
 The robotics page also has views and a Like button under its title, and a Comments sheet at the bottom with a comment box and the top comment. Visitors can add a name or post as Anonymous. Your own comments show your name highlighted, plus an **Author** badge.
 
