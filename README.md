@@ -8,7 +8,7 @@ Open `index.html` in a browser. To make a change, open the relevant file in a te
 | --- | --- |
 | Homepage greeting, headings, navigation, or About bio | `index.html` |
 | Project cards, timeline entries, résumé, portrait, video, or contact links | `config.js` |
-| Homepage layout and shared colors, buttons, and typography | `styles.css` |
+| Homepage layout, grid background, and shared colors, buttons, and typography | `styles.css` |
 | Expandable supporting content and deep links | `content-details.css`, `content-details.js` |
 | Homepage filtering, card generation, or animation | `script.js` |
 | Robotics final text, MATLAB snippets, figures, links, or future CAD embed | `robotics-final.html` |
@@ -17,22 +17,64 @@ Open `index.html` in a browser. To make a change, open the relevant file in a te
 | HONG MK2 headings and walkthrough text | `hong-mk2.html` |
 | HONG MK2 images, videos, GitHub link, or software pipeline descriptions | `hong-mk2-config.js` |
 | HONG MK2 layout or walkthrough behavior | `hong-mk2.css` or `hong-mk2.js` |
+| Views, likes and comments: settings | `engage-config.js` |
+| Views, likes and comments: behavior and look | `engage.js`, `engage.css` |
+| The all-comments page | `comments.html`, `comments-page.js` |
+| Who may like, comment, upvote and delete | `firestore.rules` (paste into Firebase) |
 
 ## Add a homepage project
 
 1. Put the photo in `assets/`. Match its filename and capitalization exactly.
 2. In `config.js`, find `projects`. Copy one complete card, including its braces and the comma between cards.
-3. Change its title, description, image path, and image description (`imageAlt`). Set `url` to a local page such as `robotics-final.html` or a full external URL.
+3. Give it a new `id` (lowercase letters, numbers and dashes, such as `claw-machine`); its views are stored under that id, so don't change it later. Change its title, description, image path, and image description (`imageAlt`). Set `url` to a local page such as `robotics-final.html` or a full external URL.
 4. Set `group` to `personal`, `professional`, `school`, or `club`. This controls the filter. The separate `category` field is the text printed on the card.
 5. Refresh the homepage, select the matching filter, and open the card. Cards appear in their order in the file.
 
 ## Update the robotics final
 
-The manipulator page has five sections: Design (`overview`), Trajectory (`next-phase`), Control (`p-control`), Results (`joint-loads`), and Media (`recordings`). Edit the short summaries in `robotics-final.html`; equations, diagrams, response plots, and recordings live inside labeled `<details>` panels. Keep the panel and section IDs so saved links continue to work. The interactive assembly is at `cad-viewer`; its styling is in `cad-viewer.css`. The PI simulation is preserved in Media.
+The manipulator page has six sections: Design (`overview`), Trajectory (`next-phase`), Control (`p-control`), Results (`joint-loads`), Media (`recordings`), and Comments (`comments`). Edit the short summaries in `robotics-final.html`; equations, diagrams, response plots, and recordings live inside labeled `<details>` panels. Keep the panel and section IDs so saved links continue to work. The interactive assembly is at `cad-viewer`; its styling is in `cad-viewer.css`. The PI simulation is preserved in Media.
 
 The IK explorer in Trajectory (`ik-solver`) re-runs the IK loop from `TrajectoryPlanner.m` in the browser. Its code excerpt in `robotics-final.html` shows real line numbers from the full script in the `ik-script` panel below it, so if you edit the script, update both. The constants and path equation are at the top of `planar-ik.js`. Hovering a code step shows its geometry on the plot and its math in the card below the code. The card's text lives in `robotics-final.html` (sections `ik-d-sample` through `ik-d-export`); its `data-dv` numbers and the plot drawings come from `planar-ik.js`.
 
-On the homepage, the résumé preview is inside Experience & education, and the introduction video is inside About. Media paths still come from `config.js`.
+On the homepage, the résumé preview is inside Experience & education. The introduction video is the About header: it plays muted and looped while it is on screen, with Play/Pause and Unmute buttons, and it follows the Pause animation toggle. Its still before loading is `assets/ABOUTME-poster.jpg`, the video's first frame; if you replace the video, export a new first frame or clear `videoPoster`. Media paths still come from `config.js`.
+
+## Views, likes and comments
+
+Each project card on the homepage shows an eye and how many times it was viewed. The robotics page shows views and visitors under its title, a Like button, and a Comments sheet at the bottom with a comment box and the most-upvoted comment. **See all comments** opens `comments.html`, where visitors can reply and upvote and comments sort by Top or Newest. Visitors can add a name or post as Anonymous. Your own comments show your name highlighted, plus an **Author** badge.
+
+The data lives in a free Google Firebase project that you own. Until `engage-config.js` has its settings, none of this appears: cards show no counts, and the robotics Comments sheet says "Comments open soon."
+
+### One-time setup (about 15 minutes, free)
+
+1. Go to [console.firebase.google.com](https://console.firebase.google.com), sign in with a Google account, and create a project. You don't need Google Analytics. The free Spark plan is enough.
+2. **Build → Authentication → Get started.** Under **Sign-in method**, turn on **Anonymous** and **Google**.
+3. **Authentication → Settings → Authorized domains → Add domain.** Add the address your site is served from, such as `yourname.github.io`. `localhost` is already there.
+4. **Build → Firestore Database → Create database.** Pick a location near you and start in **production mode**.
+5. In **Firestore → Rules**, replace everything with the contents of `firestore.rules`, then press **Publish**.
+6. Click the gear → **Project settings → Your apps** → the web icon `</>`. Register an app; you don't need Firebase Hosting. Copy `apiKey`, `authDomain`, `projectId` and `appId` from the `firebaseConfig` it shows into `engage-config.js`. Commit and push. These values are meant to be public; the rules are what protect the data.
+7. Get your author ID: on the live site, open `comments.html?project=planar-manipulator&author`, press **Author sign in**, and choose your Google account. The box shows your author ID. Paste it into `engage-config.js` as `authorUid`, and into `firestore.rules` in place of `PASTE_AUTHOR_ID`. Publish the rules again (step 5), then commit and push. Reload, and your comments show the Author badge. You can reach the sign-in box later from the same address.
+
+### How the counts work
+
+- Visitors don't sign in. Each browser gets an anonymous ID, which allows one like per project and one upvote per comment. A different browser or device, or clearing site data, counts as a new person.
+- A view counts at most once every 30 minutes per visitor, and your own visits don't count while you're signed in as the author. Pages on this site count their own visits. Projects hosted elsewhere, such as Notion, count a view when their card is opened from the homepage.
+- Comments are plain text up to 1000 characters, with an optional name up to 40. Each visitor waits 15 seconds between posts. Nobody else can post as "James Qin", "jamesqin" or "author".
+- Signed in as the author, you see **Delete** on every comment; deleting a comment also removes its replies. Visitors can delete their own comments.
+- To see or remove anything directly, use **Firebase console → Firestore Database → Data**, under `projects/<id>/viewers`, `likes` and `comments`.
+
+### Add comments to another project page
+
+The project needs an `id` in `config.js`. In its page, link `engage.css` and load `engage-config.js` and then `engage.js`. Then add:
+
+```html
+<div class="engage-bar" data-engage-bar="your-id" data-track hidden></div>
+<div class="engage-comments" data-engage-comments="your-id" data-mode="preview" hidden></div>
+<p data-engage-fallback>Comments open soon.</p>
+```
+
+The first line adds views and the Like button, and counts the visit. The other two add the comment box and top comment. The all-comments page for any project is `comments.html?project=your-id`.
+
+Firebase doesn't run when a page is opened straight from the folder. Test on the live site or a local server; `localhost` is allowed by default.
 
 ## Update the robotic arm walkthrough
 

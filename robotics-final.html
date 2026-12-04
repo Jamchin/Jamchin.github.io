@@ -9,11 +9,12 @@
   <link rel="stylesheet" href="content-details.css">
   <!-- Loaded last so the blueprint theme wins over the shared viewer/details styles. -->
   <link rel="stylesheet" href="planar-blueprint.css">
+  <link rel="stylesheet" href="engage.css">
 </head>
 <body>
   <div class="top-bar" aria-hidden="false">
     <a href="index.html#projects">← All projects</a>
-    <span class="sheet-no">DWG PLN-3A · SHEET <b data-sheet-no>01</b> / 06</span>
+    <span class="sheet-no">DWG PLN-3A · SHEET <b data-sheet-no>01</b> / 07</span>
   </div>
 
   <nav class="sheet-index" aria-label="Sheets">
@@ -23,6 +24,7 @@
     <a href="#p-control"><span>Control</span></a>
     <a href="#joint-loads"><span>Results</span></a>
     <a href="#recordings"><span>Media</span></a>
+    <a href="#comments"><span>Comments</span></a>
   </nav>
 
   <main>
@@ -33,6 +35,8 @@
           <div>
             <p class="eyebrow">ME 3460 · <span class="status">In progress</span></p>
             <h1>Three-Axis Planar Manipulator</h1>
+            <!-- Views and likes (engage.js). Hidden until the comment service is set up in engage-config.js. -->
+            <div class="engage-bar" data-engage-bar="planar-manipulator" data-track hidden></div>
           </div>
           <p class="lede">A simulated pick-and-place arm that moves a sphere between obstacles, from inverse kinematics to motor-driven P and PI control.</p>
           <ul class="spec-strip" aria-label="Key specifications">
@@ -462,6 +466,25 @@ joint3 = timeseries(q3_values, t);</code></pre>
             </details>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- SHEET 07 · COMMENTS: the top comment, a comment box, and a link to comments.html.
+         engage.js fills this in; settings are in engage-config.js. -->
+    <section class="scene" id="comments" data-sheet="7" aria-labelledby="comments-title">
+      <div class="scene-inner">
+        <div class="split">
+          <div class="lead-copy reveal">
+            <p class="eyebrow">Sheet 07 · Discussion</p>
+            <h2 id="comments-title">Comments</h2>
+            <div class="dimension" aria-hidden="true"></div>
+            <p>Questions or feedback on the arm? Leave a comment. Add your name, or post as Anonymous.</p>
+          </div>
+          <div class="reveal">
+            <div class="engage-comments" data-engage-comments="planar-manipulator" data-mode="preview" hidden></div>
+            <p data-engage-fallback>Comments open soon.</p>
+          </div>
+        </div>
 
         <div class="title-block" aria-label="Drawing information">
           <div>Project<b>Planar manipulator</b></div>
@@ -482,5 +505,7 @@ joint3 = timeseries(q3_values, t);</code></pre>
   <script src="planar-blueprint.js" defer></script>
   <script src="planar-ik.js" defer></script>
   <script src="assets/planar/cad/viewer.bundle.js" defer></script>
+  <script src="engage-config.js" defer></script>
+  <script src="engage.js" defer></script>
 </body>
 </html>

@@ -16,10 +16,18 @@
   --muted: #bdb9bb;
   --panel: #353334;
   --line: #514c4e;
+  --grid-major: rgba(251, 251, 255, 0.06); /* Drafting-paper grid, shared with the robotics page. */
+  --grid-minor: rgba(251, 251, 255, 0.025);
+  --grid-lines:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+  --grid-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
   --rail-width: 96px; /* Desktop navigation width. */
   --content-width: 1100px; /* Max width of section content. */
   --section-padding: clamp(28px, 5vw, 84px);
-  --card-size: 400px; /* Approximate maximum width of a project card. */
+  --card-min: 300px; /* Narrowest a project card gets before the grid drops a column. */
   --radius: 18px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -34,9 +42,14 @@ html {
   scroll-snap-type: y proximity;
   scroll-padding-top: 0;
 }
+/* Drafting-paper background: a fine 24px grid under a 120px major grid,
+   fixed to the window like planar-blueprint.css. Fade it via --grid-major/--grid-minor. */
 body {
   margin: 0;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: var(--grid-lines);
+  background-size: var(--grid-size);
+  background-attachment: fixed;
   color: var(--white);
   font-family: "Avenir Next", Avenir, "Segoe UI", Arial, sans-serif;
   font-size: 16px;
@@ -303,6 +316,15 @@ main {
   z-index: -1;
   pointer-events: none;
 }
+/* The same fixed grid drawn over the animation, so it lines up with the page grid. */
+.hero-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--grid-lines);
+  background-size: var(--grid-size);
+  background-attachment: fixed;
+}
 .hero-art img {
   /* Keep the welcome copy readable over the simulation’s white background. */
   filter: brightness(0.28);
@@ -407,8 +429,9 @@ main {
   padding-left: 9px;
 }
 
-/* 05 / PROJECTS — the grid wraps automatically. Image areas have fixed space,
-   so adding a photograph doesn't cause a layout jump. Cards stay near 400×400. */
+/* 05 / PROJECTS — up to three cards per row. The grid drops to two, then one, column
+   when a card would get narrower than --card-min. Image areas have fixed space,
+   so adding a photograph doesn't cause a layout jump. */
 #project-filters,
 #project-empty {
   max-width: var(--content-width);
@@ -441,9 +464,11 @@ main {
   color: var(--muted);
 }
 .project-grid {
+  --gap: 28px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), var(--card-size)));
-  gap: 28px;
+  /* auto-fill keeps a filtered single card at one-third width instead of stretching. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--card-min), (100% - 2 * var(--gap)) / 3)), 1fr));
+  gap: var(--gap);
   max-width: var(--content-width);
   margin: 0 auto;
 }
@@ -698,22 +723,75 @@ main {
   margin-top: 22px;
 }
 
-/* 08 / ABOUT — desktop: video above, portrait left, your writing right. */
-.about-video {
-  height: 46svh;
-  min-height: 300px;
-  max-width: var(--content-width);
-  margin: 45px auto 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  overflow: hidden;
+/* 08 / ABOUT — the introduction video is the section header. It runs edge to edge,
+   with the title over it, and its top and bottom blur and fade into the page.
+   Below it: portrait left, your writing right. */
+.about-hero {
   position: relative;
-  background: #343234;
+  height: clamp(260px, min(62svh, 46vw), 640px);
+  margin: 4px calc(-1 * var(--section-padding)) 12px;
 }
-.about-video video {
+.about-hero-media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  /* Fades the top 26% and bottom 34% into the page. The stops follow an S-curve so the
+     fade has no visible start or end line; scale the percentages together to resize it. */
+  --fade: linear-gradient(
+    to bottom,
+    transparent,
+    rgb(0 0 0 / 4%) 3.25%,
+    rgb(0 0 0 / 16%) 6.5%,
+    rgb(0 0 0 / 50%) 13%,
+    rgb(0 0 0 / 84%) 19.5%,
+    rgb(0 0 0 / 96%) 22.75%,
+    #000 26%,
+    #000 66%,
+    rgb(0 0 0 / 96%) 70.25%,
+    rgb(0 0 0 / 84%) 74.5%,
+    rgb(0 0 0 / 50%) 83%,
+    rgb(0 0 0 / 16%) 91.5%,
+    rgb(0 0 0 / 4%) 95.75%,
+    transparent
+  );
+  /* A short side fade, as on the welcome animation, softens the black bars in some clips. */
+  --side-fade: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+  -webkit-mask-image: var(--fade), var(--side-fade);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--fade), var(--side-fade);
+  mask-composite: intersect;
+}
+.about-hero-media video {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  filter: brightness(0.72); /* Keeps the title readable over bright frames. */
+}
+/* Blur that gets stronger toward the top and bottom edges. */
+.about-hero-media::before,
+.about-hero-media::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 38%;
+  z-index: 1;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.about-hero-media::before {
+  top: 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 25%, transparent);
+  mask-image: linear-gradient(to bottom, #000 25%, transparent);
+}
+.about-hero-media::after {
+  bottom: 0;
+  -webkit-mask-image: linear-gradient(to top, #000 25%, transparent);
+  mask-image: linear-gradient(to top, #000 25%, transparent);
 }
 .video-placeholder {
   position: absolute;
@@ -724,6 +802,7 @@ main {
   justify-content: center;
   padding-bottom: 75px;
   gap: 16px;
+  background: #343234;
   color: var(--muted);
   font:
     11px/1.5 ui-monospace,
@@ -739,20 +818,42 @@ main {
   border: 1px solid #686165;
   border-radius: 50%;
 }
-.video-heading {
+/* Title and video buttons, lined up with the content column of the other sections. */
+.about-hero-bar {
   position: absolute;
-  bottom: 0;
   left: 0;
-  width: 100%;
-  padding: 50px 36px 30px;
-  background: linear-gradient(transparent, #242223db);
-  pointer-events: none;
+  right: 0;
+  bottom: 12%;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding-inline: max(var(--section-padding), (100% - var(--content-width)) / 2);
 }
-.video-heading .eyebrow {
-  margin-bottom: 8px;
+#about-title {
+  font-size: clamp(40px, 5.5vw, 76px);
+  text-shadow: 0 2px 28px rgb(0 0 0 / 45%);
 }
-.video-heading h2 {
-  font-size: clamp(42px, 5vw, 64px);
+.about-hero-controls {
+  display: flex;
+  gap: 8px;
+}
+.about-hero-controls[hidden] {
+  display: none;
+}
+.video-button {
+  min-height: 36px;
+  background: #2f2d2ed9;
+  border: 1px solid #777075;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 12px;
+  transition: border-color 0.2s;
+}
+.video-button:hover {
+  border-color: var(--coral);
 }
 .about-bottom {
   display: grid;
@@ -1084,13 +1185,6 @@ body.motion-paused *::after {
     margin-top: 0;
     padding: 24px;
   }
-  .about-video {
-    margin-top: 32px;
-    min-height: 320px;
-  }
-  .video-heading {
-    padding: 40px 24px 24px;
-  }
   .about-bottom {
     grid-template-columns: 1fr;
     gap: 30px;
@@ -1119,7 +1213,6 @@ html { scroll-snap-type: none; }
 .portrait { height: 280px; }
 #about-text { margin-top: 0; }
 .about-copy { min-width: 0; }
-.about-video { margin-top: 12px; height: auto; min-height: 0; aspect-ratio: 16 / 9; }
 .contact-content { padding: 32px 0; }
 .contact-links { margin-top: 24px; }
 @media (max-width: 600px) {

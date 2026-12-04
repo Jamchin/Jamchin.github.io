@@ -52,7 +52,17 @@ SITE.projects.forEach((project, index) => {
     element("h3", "", project.title),
     element("span", "card-status", project.url ? "↗" : "CASE STUDY\nCOMING SOON"),
   );
-  info.append(element("p", "category", project.category), titleRow, element("p", "", project.description));
+  const category = element("p", "category", project.category);
+  // Eye + view count, filled in by engage.js once views are set up (engage-config.js).
+  if (project.id) {
+    const views = element("span", "card-views");
+    views.dataset.engageViews = project.id;
+    views.hidden = true;
+    category.append(views);
+    // Pages on this site count their own visits; projects hosted elsewhere count a view when opened here.
+    if (project.url && /^[a-z]+:/i.test(project.url)) link.dataset.engageOpen = project.id;
+  }
+  info.append(category, titleRow, element("p", "", project.description));
   link.append(media, info);
   card.append(link);
   projectGrid.append(card);
@@ -122,20 +132,65 @@ if (SITE.resumeSrc) {
   openLink.href = SITE.resumeSrc;
   openLink.hidden = false; // Also allows mobile users to open PDFs directly.
 }
+// The About header video plays muted and looped while it is on screen, and pauses
+// when it scrolls away. It follows the motion toggle (and reduced-motion setting)
+// until someone uses its own Play/Pause button. Browsers only autoplay muted video.
+let syncAboutVideo = () => {};
 if (SITE.videoSrc) {
   const video = element("video");
   video.src = SITE.videoSrc;
-  video.autoplay = false;
   video.loop = true;
-  video.muted = true; // Muting allows autoplay in most browsers.
+  video.muted = true;
   video.playsInline = true; // Keeps playback inside the page on iPhones.
-  video.controls = true;
-  video.preload = "none";
+  video.preload = "none"; // Nothing downloads until the header first comes on screen.
   if (SITE.videoPoster) video.poster = SITE.videoPoster;
   video.setAttribute("aria-label", "About James");
-  const panel = document.querySelector("#about-video");
-  panel.querySelector(".video-placeholder").remove();
-  panel.prepend(video);
+  const media = document.querySelector(".about-hero-media");
+  media.querySelector(".video-placeholder").remove();
+  media.prepend(video);
+
+  const playButton = document.querySelector("#about-play");
+  const soundButton = document.querySelector("#about-sound");
+  document.querySelector(".about-hero-controls").hidden = false;
+  let onScreen = !("IntersectionObserver" in window);
+  let choice = null; // "play" or "pause" after someone presses Play/Pause.
+  let heard = false;
+  const label = () => {
+    playButton.textContent = video.paused ? "Play ▷" : "Pause Ⅱ";
+    soundButton.textContent = video.muted ? "Unmute" : "Mute";
+  };
+  const play = () => video.play().catch(label);
+  syncAboutVideo = (fromMotionToggle) => {
+    if (fromMotionToggle) choice = null;
+    const wanted = choice ? choice === "play" : !document.body.classList.contains("motion-paused");
+    if (onScreen && wanted) play();
+    else video.pause();
+  };
+  playButton.addEventListener("click", () => {
+    choice = video.paused ? "play" : "pause";
+    if (choice === "play") play();
+    else video.pause();
+  });
+  soundButton.addEventListener("click", () => {
+    video.muted = !video.muted;
+    if (video.muted) return;
+    // The first unmute starts the film from the beginning so it is heard in full.
+    if (!heard) video.currentTime = 0;
+    heard = true;
+    choice = "play";
+    play();
+  });
+  ["play", "pause", "volumechange"].forEach((type) => video.addEventListener(type, label));
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(
+      ([entry]) => {
+        onScreen = entry.isIntersecting;
+        syncAboutVideo();
+      },
+      { threshold: 0.2 },
+    ).observe(document.querySelector("#about-video"));
+  }
+  label();
 }
 insertImage(document.querySelector("#portrait"), SITE.portraitSrc, "James Qin");
 
@@ -185,7 +240,7 @@ SITE.contact.forEach((item) => {
 document.querySelector("#year").textContent = new Date().getFullYear();
 
 // 06 / MOTION — GIFs cannot be paused natively, so use a still from YOUR GIF.
-// This pauses decorative motion, including CSS animations. Videos are user-controlled.
+// This pauses decorative motion, including CSS animations and the About video.
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 let motionPaused = reducedMotion.matches;
 const toggle = document.querySelector("#motion-toggle");
@@ -196,6 +251,7 @@ function setMotion(paused) {
   toggle.textContent = paused ? "Play animation ▷" : "Pause animation Ⅱ";
   toggle.setAttribute("aria-pressed", String(paused));
   document.documentElement.style.scrollBehavior = paused ? "auto" : "";
+  syncAboutVideo(true);
 }
 setMotion(motionPaused);
 toggle.addEventListener("click", () => setMotion(!motionPaused));

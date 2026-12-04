@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2f2d2e">
+  <meta name="robots" content="noindex">
+  <title>Comments | James Qin</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="engage.css">
+  <!-- All comments for one project: comments.html?project=<id from config.js>.
+       Add &author to the address to show the author sign-in. -->
+  <script src="config.js" defer></script>
+  <script src="engage-config.js" defer></script>
+  <script src="comments-page.js" defer></script>
+  <script src="engage.js" defer></script>
+</head>
+<body>
+  <main class="engage-page">
+    <div class="engage-page-top">
+      <a href="index.html#projects" data-back>← Back to project</a>
+      <span>Comments</span>
+    </div>
+    <p class="eyebrow">All comments</p>
+    <h1 data-project-title>Project</h1>
+    <p class="engage-page-intro">Add your name, or post as Anonymous. Upvote the comments you find useful.</p>
+    <div class="engage-comments" data-engage-comments="" data-mode="all" hidden></div>
+    <p data-engage-fallback>Comments open soon.</p>
+  </main>
+</body>
+</html>

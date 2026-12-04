@@ -1,0 +1,116 @@
+rules_version = '2';
+
+// ============================================================================
+// SECURITY RULES for project views, likes and comments (engage.js).
+// Paste this whole file into Firebase console → Firestore Database → Rules,
+// then press Publish. Setup steps: README → "Views, likes and comments".
+//
+// Every visitor is signed in anonymously by engage.js, so each browser has its
+// own ID. These rules are what make the counts trustworthy: one like per ID, one
+// upvote per ID per comment, and only the author's ID can post as the author.
+// ============================================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Replace PASTE_AUTHOR_ID with your author ID (README step 7). Keep the quotes.
+    function isAuthor() {
+      return request.auth != null && request.auth.uid == 'PASTE_AUTHOR_ID';
+    }
+    // Names nobody else may post under, written in lowercase.
+    function authorNames() {
+      return ['james qin', 'jamesqin', 'author'];
+    }
+
+    function signedIn() { return request.auth != null; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    function validProject(pid) { return pid.matches('[a-z0-9-]{1,40}'); }
+    function comment(pid, cid) {
+      return /databases/$(database)/documents/projects/$(pid)/comments/$(cid);
+    }
+    function vote(pid, cid) {
+      return /databases/$(database)/documents/projects/$(pid)/comments/$(cid)/votes/$(request.auth.uid);
+    }
+
+    // A new comment: plain text up to 1000 characters, an optional name up to 40,
+    // marked as the author's only when the author wrote it. Replies go one level deep.
+    function validComment(pid, d) {
+      return signedIn()
+        && d.keys().hasOnly(['text', 'name', 'uid', 'author', 'parent', 'createdAt', 'upvotes'])
+        && d.keys().hasAll(['text', 'name', 'uid', 'author', 'parent', 'createdAt', 'upvotes'])
+        && d.uid == request.auth.uid
+        && d.text is string && d.text.trim().size() > 0 && d.text.size() <= 1000
+        && d.name is string && d.name.size() <= 40
+        && d.author == isAuthor()
+        && (isAuthor() || !(d.name.trim().lower() in authorNames()))
+        && d.createdAt == request.time
+        && d.upvotes == 0
+        && (d.parent == null
+          || (d.parent is string && get(comment(pid, d.parent)).data.parent == null));
+    }
+
+    match /projects/{pid} {
+
+      // VIEWS — one document per visitor holding how many times they viewed.
+      // A visit counts again only after 30 minutes.
+      match /viewers/{uid} {
+        allow read: if true;
+        allow create: if validProject(pid) && isMe(uid)
+          && request.resource.data.keys().hasOnly(['count', 'last'])
+          && request.resource.data.count == 1
+          && request.resource.data.last == request.time;
+        allow update: if isMe(uid)
+          && request.resource.data.keys().hasOnly(['count', 'last'])
+          && request.resource.data.count == resource.data.count + 1
+          && request.resource.data.last == request.time
+          && request.time > resource.data.last + duration.value(30, 'm');
+      }
+
+      // LIKES — one document per visitor. Deleting it is "unlike".
+      match /likes/{uid} {
+        allow read: if true;
+        allow create: if validProject(pid) && isMe(uid)
+          && request.resource.data.keys().hasOnly(['at'])
+          && request.resource.data.at == request.time;
+        allow delete: if isMe(uid);
+      }
+
+      // COMMENTS — anyone can read. Writers must also stamp /commenters (below),
+      // which spaces out posts from one visitor. Upvotes change only together
+      // with that visitor's vote document, so each visitor counts once.
+      match /comments/{cid} {
+        allow read: if true;
+        allow create: if validProject(pid)
+          && validComment(pid, request.resource.data)
+          && getAfter(/databases/$(database)/documents/commenters/$(request.auth.uid)).data.last == request.time;
+        allow update: if signedIn()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['upvotes'])
+          && ((request.resource.data.upvotes == resource.data.upvotes + 1
+                && !exists(vote(pid, cid)) && existsAfter(vote(pid, cid)))
+            || (request.resource.data.upvotes == resource.data.upvotes - 1
+                && exists(vote(pid, cid)) && !existsAfter(vote(pid, cid))));
+        allow delete: if isAuthor() || (signedIn() && resource.data.uid == request.auth.uid);
+
+        match /votes/{uid} {
+          allow read: if isMe(uid);
+          allow create: if isMe(uid)
+            && request.resource.data.keys().hasOnly(['at'])
+            && request.resource.data.at == request.time
+            && getAfter(comment(pid, cid)).data.upvotes == get(comment(pid, cid)).data.upvotes + 1;
+          allow delete: if isMe(uid)
+            && getAfter(comment(pid, cid)).data.upvotes == get(comment(pid, cid)).data.upvotes - 1;
+        }
+      }
+    }
+
+    // When each visitor last posted. Visitors wait 15 seconds between posts; the author doesn't.
+    match /commenters/{uid} {
+      allow create: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['last'])
+        && request.resource.data.last == request.time;
+      allow update: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['last'])
+        && request.resource.data.last == request.time
+        && (isAuthor() || request.time > resource.data.last + duration.value(15, 's'));
+    }
+  }
+}

@@ -1,0 +1,487 @@
+/* ============================================================================
+   VIEWS, LIKES AND COMMENTS (engage.js). Colors come from each page's own tokens
+   (--accent, --line, --panel, --muted …), so this looks native on the homepage,
+   the blueprint project page and comments.html. Fallbacks are the portfolio palette.
+   ============================================================================ */
+.engage-bar,
+.card-views,
+.engage-comments,
+.engage-page {
+  --e-accent: var(--accent, var(--coral, #fa7e61));
+  --e-line: var(--line, #514c4e);
+  --e-soft: var(--line-soft, rgba(251, 251, 255, 0.08));
+  --e-panel: var(--panel, #353334);
+  --e-sunken: var(--sunken, rgba(36, 34, 35, 0.72));
+  --e-text: var(--white, #fbfbff);
+  --e-muted: var(--muted, #bdb9bb);
+  --e-bg: var(--bg, #2f2d2e);
+  --e-mono: var(--mono, ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace);
+  --e-radius: min(var(--radius, 8px), 10px);
+}
+.engage-bar[hidden],
+.card-views[hidden],
+.engage-comments[hidden],
+.engage-comments [hidden] {
+  display: none !important;
+}
+.engage-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.engage-icon {
+  display: inline-flex;
+  flex: none;
+}
+.engage-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Views + like, under a project page's title. */
+.engage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin: 14px 0 4px;
+}
+.engage-views {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--e-muted);
+  font: 12px/1.4 var(--e-mono);
+  letter-spacing: 0.04em;
+}
+.engage-like {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 7px 14px;
+  border: 1px solid var(--e-line);
+  border-radius: var(--e-radius);
+  background: transparent;
+  color: var(--e-text);
+  font: 11px/1.2 var(--e-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+.engage-like b {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.engage-like:hover {
+  border-color: var(--e-accent);
+}
+.engage-like[aria-pressed="true"] {
+  border-color: var(--e-accent);
+  background: color-mix(in srgb, var(--e-accent) 16%, transparent);
+  color: var(--e-accent);
+}
+.engage-like[aria-pressed="true"] svg path,
+.engage-vote[aria-pressed="true"] svg path {
+  fill: color-mix(in srgb, currentColor 30%, transparent);
+}
+
+/* Homepage cards: eye + count at the end of the category line. */
+.project-info .category {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.card-views {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--e-muted);
+  white-space: nowrap;
+}
+.card-views .engage-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Comments */
+.engage-comments {
+  color: var(--e-text);
+}
+.engage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.engage-total,
+.engage-label {
+  margin: 0;
+  color: var(--e-muted);
+  font: 12px/1.4 var(--e-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.engage-label {
+  margin-top: 26px;
+  color: var(--e-accent);
+}
+.engage-sort {
+  display: flex;
+  gap: 6px;
+}
+.engage-sort button {
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1px solid var(--e-line);
+  border-radius: var(--e-radius);
+  background: transparent;
+  color: var(--e-muted);
+  font: 11px/1.2 var(--e-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.engage-sort button[aria-pressed="true"] {
+  border-color: var(--e-accent);
+  color: var(--e-text);
+  background: color-mix(in srgb, var(--e-accent) 14%, transparent);
+}
+
+.engage-compose {
+  display: grid;
+  gap: 10px;
+}
+.engage-compose textarea,
+.engage-compose input {
+  width: 100%;
+  border: 1px solid var(--e-line);
+  border-radius: var(--e-radius);
+  background: var(--e-sunken);
+  color: var(--e-text);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  padding: 10px 12px;
+}
+.engage-compose textarea {
+  resize: vertical;
+  min-height: 3.2em;
+}
+.engage-compose textarea:focus,
+.engage-compose input:focus {
+  outline: none;
+  border-color: var(--e-accent);
+}
+.engage-compose-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.engage-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  color: var(--e-muted);
+  font-size: 14px;
+}
+.engage-who input {
+  width: 200px;
+  max-width: 100%;
+  padding: 7px 10px;
+  font-size: 14px;
+}
+.engage-who b {
+  color: var(--e-text);
+}
+.engage-hint {
+  color: var(--e-muted);
+  font-size: 12px;
+}
+.engage-compose-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+.engage-submit,
+.engage-cancel,
+.engage-all {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 8px 16px;
+  border: 1px solid var(--e-accent);
+  border-radius: var(--e-radius);
+  background: color-mix(in srgb, var(--e-accent) 12%, transparent);
+  color: var(--e-accent);
+  font: 600 11px/1.2 var(--e-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.engage-submit:hover,
+.engage-all:hover {
+  background: var(--e-accent);
+  color: var(--e-bg);
+}
+.engage-submit:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.engage-cancel {
+  border-color: var(--e-line);
+  background: transparent;
+  color: var(--e-muted);
+}
+.engage-status {
+  margin: 0;
+  min-height: 1.4em;
+  color: var(--e-muted);
+  font-size: 13px;
+}
+.engage-status:empty {
+  min-height: 0;
+}
+.engage-status a {
+  color: var(--e-accent);
+}
+
+.engage-list,
+.engage-replies {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.engage-list {
+  margin-top: 10px;
+}
+.engage-comment {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px 0;
+  border-top: 1px solid var(--e-soft);
+}
+.engage-label + .engage-list .engage-comment:first-child {
+  border-top: 0;
+  padding-top: 10px;
+}
+.engage-replies .engage-comment {
+  grid-template-columns: 28px minmax(0, 1fr);
+  padding: 12px 0 0;
+  border-top: 0;
+}
+.engage-avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--e-line);
+  border-radius: 50%;
+  background: var(--e-panel);
+  color: var(--e-text);
+  font-weight: 600;
+  font-size: 15px;
+}
+.engage-replies .engage-avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+}
+.engage-avatar.is-anonymous {
+  color: var(--e-muted);
+}
+.is-author > .engage-avatar {
+  border-color: var(--e-accent);
+  background: var(--e-accent);
+  color: var(--e-bg);
+}
+.engage-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 0;
+  max-width: none;
+}
+.engage-name {
+  color: var(--e-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+/* Your comments: the name sits in a highlighted pill, followed by the Author badge. */
+.is-author > .engage-body > .engage-meta .engage-name {
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--e-accent);
+  color: var(--e-bg);
+}
+.engage-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border: 1px solid var(--e-accent);
+  border-radius: 4px;
+  color: var(--e-accent);
+  font: 600 10px/1.2 var(--e-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.engage-time {
+  color: var(--e-muted);
+  font: 11px/1.4 var(--e-mono);
+  letter-spacing: 0.04em;
+}
+.engage-text {
+  margin: 6px 0 8px;
+  max-width: 70ch;
+  color: var(--e-text);
+  font-size: 15px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.engage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+}
+.engage-vote,
+.engage-text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--e-muted);
+  font: 11px/1.2 var(--e-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+.engage-vote:hover,
+.engage-text-button:hover {
+  color: var(--e-text);
+}
+.engage-vote[aria-pressed="true"] {
+  color: var(--e-accent);
+}
+.engage-delete:hover {
+  color: var(--e-accent);
+}
+.engage-body > .engage-compose {
+  margin-top: 8px;
+}
+.engage-more {
+  display: inline-block;
+  margin-top: 4px;
+  color: var(--e-accent);
+  font: 11px/1.4 var(--e-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.engage-empty,
+.engage-note {
+  margin: 18px 0 0;
+  color: var(--e-muted);
+}
+.engage-all {
+  margin-top: 18px;
+}
+.engage-comment.is-target {
+  animation: engage-flash 2.4s ease-out;
+}
+@keyframes engage-flash {
+  from { background: color-mix(in srgb, var(--e-accent) 18%, transparent); }
+  to { background: transparent; }
+}
+.engage-author-panel {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin-top: 36px;
+  padding: 16px 18px;
+  border: 1px dashed var(--e-line);
+  border-radius: var(--e-radius);
+  color: var(--e-muted);
+  font-size: 14px;
+}
+.engage-author-panel p {
+  margin: 0;
+}
+.engage-uid {
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--e-sunken);
+  color: var(--e-text);
+  font: 13px/1.4 var(--e-mono);
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: reduce) {
+  .engage-comment.is-target {
+    animation: none;
+    background: color-mix(in srgb, var(--e-accent) 10%, transparent);
+  }
+}
+@media (max-width: 640px) {
+  .engage-who input {
+    width: 100%;
+  }
+  .engage-compose-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+/* comments.html */
+.engage-page {
+  width: min(100% - 40px, 820px);
+  margin: 0 auto;
+  padding: 40px 0 72px;
+}
+.engage-page-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 24px;
+  color: var(--e-muted);
+  font: 12px/1.5 var(--e-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.engage-page-top a:hover {
+  color: var(--e-accent);
+}
+.engage-page h1 {
+  margin: 44px 0 6px;
+  font-size: clamp(34px, 5vw, 56px);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+.engage-page .eyebrow {
+  margin-top: 44px;
+}
+.engage-page .eyebrow + h1 {
+  margin-top: 8px;
+}
+.engage-page-intro {
+  margin: 0 0 30px;
+  color: var(--e-muted);
+}

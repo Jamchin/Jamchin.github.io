@@ -9,7 +9,7 @@ const SITE = {
   // MEDIA: place your files inside assets/, then enter their path below.
   resumeSrc: "assets/Resume(1.2).pdf", // Example: "assets/resume.pdf"
   videoSrc: "assets/ABOUTME.mp4", // Example: "assets/about-video.mp4"
-  videoPoster: "", // Optional: "assets/video-poster.jpg"
+  videoPoster: "assets/ABOUTME-poster.jpg", // Still shown until the video loads; the video's first frame.
   portraitSrc: "assets/WebsitePic.jpg", // Example: "assets/james.jpg"
 
   // PROJECTS: reorder these blocks to reorder the cards.
@@ -17,8 +17,10 @@ const SITE = {
   // image is the card photo. url can be a local HTML file or an external link.
   // Blank URL disables navigation. No fake links, popups, or page jumps.
   // accent may be "coral", "blue", "lime", or "amber" (defined in styles.css).
+  // id: lowercase letters, numbers and dashes. Views, likes and comments are stored under it.
   projects: [
     {
+      id: "planar-manipulator", // Keeps its view count, likes and comments. Don't change it once live.
       title: "Three-Axis Planar Manipulator",
       group: "school",
       category: "SCHOOL · COMPLETED",
@@ -29,6 +31,7 @@ const SITE = {
       accent: "coral",
     },
     {
+      id: "hong-mk2",
       title: "HONG MK2",
       group: "personal",
       category: "PERSONAL · IN PROGRESS",
@@ -39,6 +42,7 @@ const SITE = {
       accent: "coral",
     },
     {
+      id: "hong-mk1",
       title: "HONG MK1",
       group: "personal",
       category: "PERSONAL · COMPLETED",
@@ -49,6 +53,7 @@ const SITE = {
       accent: "lime",
     },
     {
+      id: "rube-goldberg",
       title: "Rube Goldberg Machine",
       group: "school",
       category: "TEAM · COMPLETED",
@@ -59,6 +64,7 @@ const SITE = {
       accent: "blue",
     },
     {
+      id: "carnival-crane",
       title: "Carnival Crane",
       group: "school",
       category: "TEAM · COMPLETED",
@@ -69,6 +75,7 @@ const SITE = {
       accent: "amber",
     },
     {
+      id: "electric-screwdriver",
       title: "Electric Screwdriver",
       group: "personal",
       category: "PERSONAL · COMPLETED",

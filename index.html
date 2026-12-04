@@ -15,7 +15,11 @@
     <!-- No framework or build step. These work on GitHub Pages and by opening index.html. -->
     <script src="config.js" defer></script>
     <script src="script.js" defer></script>
+    <!-- Views, likes and comments; inactive until engage-config.js is filled in. -->
+    <script src="engage-config.js" defer></script>
+    <script src="engage.js" defer></script>
     <link rel="stylesheet" href="content-details.css">
+    <link rel="stylesheet" href="engage.css">
 </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -121,7 +125,21 @@
       <section class="section about-section" id="about" aria-labelledby="about-title">
         <div class="section-top"><span>BEYOND THE PROJECTS</span><span>ABOUT</span></div>
 
-        <header class="section-heading"><h2 id="about-title">About <em>me.</em></h2></header>
+        <!-- The introduction video is the section header. Its path is in config.js → videoSrc. -->
+        <header class="about-hero" id="about-video">
+          <div class="about-hero-media">
+            <div class="video-placeholder">
+              <span class="play-mark" aria-hidden="true">▷</span><span>A FILM IN THE MAKING</span>
+            </div>
+          </div>
+          <div class="about-hero-bar">
+            <h2 id="about-title">About <em>me.</em></h2>
+            <div class="about-hero-controls" hidden>
+              <button class="video-button" type="button" id="about-play">Play ▷</button>
+              <button class="video-button" type="button" id="about-sound">Unmute</button>
+            </div>
+          </div>
+        </header>
 
         <div class="about-bottom">
           <div class="portrait reveal" id="portrait">
@@ -133,17 +151,6 @@
               <p>I study Mechanical Engineering and Computer Science at Northeastern, connecting mechanical design, electronics, and software through personal projects and the Rover team.</p>
               <p>I enjoy troubleshooting, drawing, and rock climbing. A perfect afternoon: rain outside, SolidWorks open, and frozen blueberries beside me.</p>
             </div>
-<details class="content-details"><summary>Watch my introduction</summary>
-<div class="details-body">
-        <div class="about-video" id="about-video">
-          <div class="video-placeholder">
-            <span class="play-mark" aria-hidden="true">▷</span><span>A FILM IN THE MAKING</span>
-          </div>
-
-        </div>
-
-
-</div></details>
           </div>
         </div>
       </section>
