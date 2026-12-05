@@ -20,9 +20,19 @@
   if (location.protocol === "file:") return;
 
   const SDK = "https://www.gstatic.com/firebasejs/13.4.0/";
-  const MAX_TEXT = 1000; // These three match firestore.rules.
+  // LIMITS. These match firestore.rules (maxWords, maxChars, dailyLimit, the 15-second
+  // gap and the 30-minute view window); the rules enforce them, these numbers only
+  // shape the messages. Change both files together.
+  const MAX_WORDS = 1000;
+  const MAX_CHARS = 10000;
   const MAX_NAME = 40;
+  const DAILY_LIMIT = 40; // comments per visitor per day; days start at midnight UTC
+  const GAP_SECONDS = 15;
   const RECOUNT_MS = 30 * 60 * 1000;
+  const DAY_MS = 86400000;
+  // Invisible characters that flip the direction of the text around them. firestore.rules refuses them.
+  const BIDI = /[‪-‮⁦-⁩]/g;
+  const words = (text) => (text.trim() ? text.trim().split(/\s+/).length : 0);
   const RESERVED_NAMES = ["james qin", "jamesqin", "author"];
   const PROJECT_ID = /^[a-z0-9-]{1,40}$/;
   const pageProject = new URLSearchParams(location.search).get("project") || "";
@@ -128,6 +138,10 @@
   }
   // The project's pinned comment ID (projects/<id> → pinned), or null. Only the author can set it.
   const pinnedId = (snap) => (snap && snap.exists() && typeof snap.data().pinned === "string" ? snap.data().pinned : null);
+  // Project IDs from config.js, for the author's "on every project" sweep.
+  const siteProjects = () =>
+    typeof SITE !== "undefined" && Array.isArray(SITE.projects) ? SITE.projects.map((p) => p.id).filter((id) => PROJECT_ID.test(id || "")) : [];
+  const chunks = (items, size) => Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, i * size + size));
   // "Top": most upvotes first, newest first among equals.
   const byNewest = (a, b) => b.createdAt - a.createdAt;
   const byTop = (a, b) => b.upvotes - a.upvotes || byNewest(a, b);
@@ -275,24 +289,117 @@
   // Emails the author about a visitor's new comment or reply, through Web3Forms
   // (engage-config.js → notifyKey; README → "Email when someone comments"). It runs in the
   // commenter's browser once the comment is saved. If it fails, the comment still stands.
-  function notifyAuthor(pid, c) {
+  // At most one email goes out every 10 minutes for the whole site: the commenter's browser
+  // first claims site/notify, which firestore.rules allows once per 10 minutes. Comments
+  // in between are counted there (missed), and the next email says how many.
+  async function notifyAuthor(pid, c) {
     if (!ENGAGE.notifyKey) return;
+    const { fs, db } = fb;
+    const turn = fs.doc(db, "site", "notify");
+    let missed = 0;
+    try {
+      missed = await fs.runTransaction(db, async (tx) => {
+        const snap = await tx.get(turn);
+        tx.set(turn, { last: fs.serverTimestamp(), missed: 0 });
+        return snap.exists() ? Number(snap.data().missed) || 0 : 0;
+      });
+    } catch {
+      // An email went out in the last 10 minutes: count this comment toward the next one.
+      fs.updateDoc(turn, { missed: fs.increment(1) }).catch(() => {});
+      return;
+    }
     const project = typeof SITE !== "undefined" && SITE.projects ? SITE.projects.find((p) => p.id === pid) : null;
     const title = project ? project.title : document.title.split(" | ")[0].replace(/^Comments · /, "") || pid;
     const message = {
       access_key: ENGAGE.notifyKey,
-      subject: `${c.parent ? "New reply" : "New comment"} on ${title}`,
+      subject: `${c.parent ? "New reply" : "New comment"} on ${title}${missed ? ` (+${missed} more)` : ""}`,
       from_name: "Portfolio comments",
       Name: c.name || "Anonymous",
       Comment: c.text,
     };
     if (c.parent) message["In reply to"] = c.parent;
     message["Open it"] = new URL(`${commentsPage(pid)}#c-${c.id}`, location.href).href;
+    if (missed) {
+      message["Also since the last email"] =
+        `${count(missed, "more comment")} on the site. Emails go out at most once every 10 minutes, so those weren't emailed.`;
+    }
     fetch("https://api.web3forms.com/submit", {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(message),
     }).catch(() => {});
+  }
+
+  // ---------------------------------------------------------------- pause switch
+  // site/settings → paused is the author's switch for new comments. While it's on,
+  // firestore.rules refuses comments from everyone but the author, and visitors see a note
+  // in place of the comment box.
+  let paused = false;
+  const onPauseChange = new Set();
+  let pauseReady = null;
+  function watchPause() {
+    if (pauseReady) return pauseReady;
+    pauseReady = new Promise((resolve) => {
+      fb.fs.onSnapshot(
+        fb.fs.doc(fb.db, "site", "settings"),
+        (snap) => {
+          const next = snap.exists() && snap.data().paused === true;
+          const changed = next !== paused;
+          paused = next;
+          resolve();
+          if (changed) onPauseChange.forEach((fn) => fn());
+        },
+        () => resolve(),
+      );
+    });
+    return pauseReady;
+  }
+  const closedToMe = () => paused && !isAuthor();
+
+  // ---------------------------------------------------------------- posting
+  // Saves a comment together with the poster's daily tally (commenters/<id>: when they last
+  // posted, which day, how many that day). firestore.rules checks the tally against the
+  // server's clock, so the limits hold whatever a browser sends.
+  class LimitError extends Error {}
+  async function postComment(fields) {
+    const now = Date.now();
+    const today = Math.floor(now / DAY_MS);
+    try {
+      return await writeComment(fields, today);
+    } catch (error) {
+      if (!error || error.code !== "permission-denied") throw error;
+      // The rules count days by the server's clock (UTC). If this device's clock is a little
+      // off around midnight, the day it sent is wrong: try the neighbouring day once.
+      const neighbour = now % DAY_MS < DAY_MS / 2 ? today - 1 : today + 1;
+      try {
+        return await writeComment(fields, neighbour);
+      } catch {
+        throw error;
+      }
+    }
+  }
+  function writeComment(fields, day) {
+    const { fs, db } = fb;
+    const tally = fs.doc(db, "commenters", user.uid);
+    const posted = fs.doc(projectCol(fields.pid, "comments"));
+    return fs.runTransaction(db, async (tx) => {
+      const snap = await tx.get(tally);
+      const before = snap.exists() ? snap.data() : {};
+      const sameDay = before.day === day;
+      const n = sameDay ? (Number(before.count) || 0) + 1 : 1;
+      if (!isAuthor() && n > DAILY_LIMIT) throw new LimitError();
+      tx.set(tally, { last: fs.serverTimestamp(), day, count: n });
+      tx.set(posted, {
+        text: fields.text,
+        name: fields.name,
+        uid: user.uid,
+        author: isAuthor(),
+        parent: fields.parent || null,
+        createdAt: fs.serverTimestamp(),
+        upvotes: 0,
+      });
+      return posted.id;
+    });
   }
 
   // ---------------------------------------------------------------- comments
@@ -325,29 +432,55 @@
       });
       head.append(sorts);
     }
-    let compose = composeForm(null);
+    // The comment box goes in once the pause switch has loaded, so a paused page never flashes it.
+    let compose = el("div", "engage-compose-slot");
     const topLabel = el("p", "engage-label", "Top comment");
     const list = el("ol", "engage-list");
     const empty = el("p", "engage-empty", "No comments yet. Start the conversation.");
     const seeAll = el("a", "engage-all");
     seeAll.href = pageUrl;
     const panel = el("div", "engage-author-panel");
-    root.replaceChildren(head, compose, ...(full ? [list, empty, panel] : [topLabel, list, empty, seeAll]));
+    const tools = full ? authorTools() : null;
+    root.replaceChildren(head, compose, ...(full ? [tools.node, list, empty, panel] : [topLabel, list, empty, seeAll]));
+    function rebuildCompose() {
+      const fresh = composeForm(null);
+      compose.replaceWith(fresh);
+      compose = fresh;
+    }
 
     // A comment box. parent is the comment being replied to, or null for a new comment.
     function composeForm(parent) {
+      if (closedToMe()) {
+        return el("p", "engage-paused", "New comments are paused for now. Check back soon.");
+      }
       const form = el("form", "engage-compose");
       const key = parent || "new";
       const text = el("textarea");
       text.id = `engage-${pid}-${key}`;
-      text.maxLength = MAX_TEXT;
+      text.maxLength = MAX_CHARS;
       text.rows = parent ? 2 : 3;
       text.required = true;
       text.placeholder = parent ? "Add a reply…" : "Add a comment…";
       text.value = state.drafts.get(key) || "";
-      text.addEventListener("input", () => state.drafts.set(key, text.value));
       const textLabel = el("label", "engage-sr", parent ? "Your reply" : "Your comment");
       textLabel.htmlFor = text.id;
+      // Word count, shown once a comment gets long.
+      const tally = el("small", "engage-count");
+      tally.id = `${text.id}-count`;
+      tally.setAttribute("aria-live", "polite");
+      text.setAttribute("aria-describedby", tally.id);
+      const countWords = () => {
+        const n = words(text.value);
+        tally.hidden = n < MAX_WORDS * 0.8;
+        tally.textContent = `${exact.format(n)} / ${exact.format(MAX_WORDS)} words`;
+        tally.classList.toggle("is-over", n > MAX_WORDS);
+        return n;
+      };
+      countWords();
+      text.addEventListener("input", () => {
+        state.drafts.set(key, text.value);
+        countWords();
+      });
 
       const row = el("div", "engage-compose-row");
       const who = el("div", "engage-who");
@@ -367,6 +500,7 @@
         who.append(nameLabel, name, el("small", "engage-hint", "Leave blank to post as Anonymous."));
       }
       const actions = el("div", "engage-compose-actions");
+      actions.append(tally);
       if (parent) {
         actions.append(button("engage-cancel", "Cancel", () => {
           state.replyTo = null;
@@ -384,10 +518,15 @@
 
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
-        const body = text.value.trim();
+        const body = text.value.replace(BIDI, "").trim();
         if (!body) return;
+        const n = countWords();
+        if (n > MAX_WORDS) {
+          status.textContent = `That's ${exact.format(n)} words. Comments can be up to ${exact.format(MAX_WORDS)}.`;
+          return;
+        }
         const author = isAuthor();
-        const display = author ? ENGAGE.authorName : name.value.trim().slice(0, MAX_NAME);
+        const display = author ? ENGAGE.authorName : name.value.replace(BIDI, "").trim().slice(0, MAX_NAME);
         if (!author && RESERVED_NAMES.includes(display.toLowerCase())) {
           status.textContent = "That name is reserved for the author. Pick another, or leave it blank.";
           return;
@@ -396,45 +535,39 @@
         submit.disabled = true;
         status.textContent = "Posting…";
         try {
-          const batch = fs.writeBatch(db);
-          batch.set(fs.doc(db, "commenters", user.uid), { last: fs.serverTimestamp() });
-          const posted = fs.doc(projectCol(pid, "comments"));
-          batch.set(posted, {
-            text: body,
-            name: display,
-            uid: user.uid,
-            author,
-            parent: parent || null,
-            createdAt: fs.serverTimestamp(),
-            upvotes: 0,
-          });
-          await batch.commit();
+          const id = await postComment({ pid, text: body, name: display, parent });
           if (!author) {
             const replyingTo = parent ? state.comments.find((c) => c.id === parent) : null;
             notifyAuthor(pid, {
-              id: posted.id,
+              id,
               name: display,
               text: body,
               parent: replyingTo ? `${replyingTo.name || "Anonymous"}: “${replyingTo.text.slice(0, 200)}”` : "",
-            });
+            }).catch(() => {});
           }
           state.drafts.delete(key);
           text.value = "";
+          countWords();
           status.textContent = "";
           if (parent) {
             state.replyTo = null;
             render();
-          } else if (!full && !document.getElementById(`c-${posted.id}`)) {
+          } else if (!full && !document.getElementById(`c-${id}`)) {
             // The preview shows only the top comment, so point to where the new one is.
             const link = el("a", "", "See it with all comments →");
             link.href = pageUrl;
             status.replaceChildren(el("span", "", "Posted. "), link);
           }
         } catch (error) {
-          status.textContent =
-            error && error.code === "permission-denied"
-              ? "Please wait a few seconds between comments."
-              : "Couldn't post that. Check your connection and try again.";
+          if (error instanceof LimitError) {
+            status.textContent = `You've reached today's limit of ${DAILY_LIMIT} comments. You can post again after midnight UTC.`;
+          } else if (error && error.code === "permission-denied") {
+            status.textContent = paused
+              ? "New comments were just paused. Your text is still here; try again later."
+              : `You're posting quickly. Wait ${GAP_SECONDS} seconds between comments, then try again.`;
+          } else {
+            status.textContent = "Couldn't post that. Check your connection and try again.";
+          }
         } finally {
           submit.disabled = false;
         }
@@ -471,6 +604,7 @@
       topLabel.textContent = shown.length && shown[0].id === state.pinned ? "Pinned comment" : "Top comment";
       seeAll.hidden = n < 2;
       seeAll.textContent = `See all ${count(n, "comment")} →`;
+      if (tools) tools.update();
       renderPanel();
     }
 
@@ -500,7 +634,7 @@
       vote.setAttribute("aria-pressed", String(voted));
       vote.setAttribute("aria-label", `Upvote. ${count(c.upvotes, "upvote")}`);
       actions.append(vote);
-      if (!c.parent) {
+      if (!c.parent && !closedToMe()) {
         if (full) {
           actions.append(button("engage-text-button", "Reply", () => {
             state.replyTo = c.id;
@@ -527,7 +661,16 @@
         tag.append(icon("pin"), el("span", "", `Pinned by ${ENGAGE.authorName || "the author"}`));
         body.append(tag);
       }
-      body.append(meta, el("p", "engage-text", c.text), actions);
+      const said = el("p", "engage-text", c.text);
+      body.append(meta, said);
+      // The preview keeps long comments short; the comments page shows them whole.
+      if (!full && (c.text.length > 600 || c.text.split("\n").length > 8)) {
+        said.classList.add("is-clipped");
+        const whole = el("a", "engage-more", "Read the whole comment");
+        whole.href = `${pageUrl}#c-${c.id}`;
+        body.append(whole);
+      }
+      body.append(actions);
       if (state.replyTo === c.id) body.append(composeForm(c.id));
       if (replies.length && full) {
         const thread = el("ol", "engage-replies");
@@ -539,6 +682,10 @@
         body.append(more);
       }
       li.append(avatar, body);
+      if (tools && tools.selecting()) {
+        li.classList.add("is-selecting");
+        li.prepend(tools.checkbox(c, named));
+      }
       return li;
     }
 
@@ -592,6 +739,180 @@
       }
     }
 
+    // Author tools on comments.html, above the list: the pause switch, and Select mode for
+    // deleting many comments at once (spam). Hidden from everyone else.
+    function authorTools() {
+      const chosen = new Set();
+      let selecting = false;
+      const node = el("section", "engage-tools");
+      node.setAttribute("aria-label", "Author tools");
+      node.hidden = true;
+      const note = el("p", "engage-tools-note");
+      const pauseButton = button("engage-text-button", "", async () => {
+        pauseButton.disabled = true;
+        status.textContent = "";
+        try {
+          await fs.setDoc(fs.doc(db, "site", "settings"), { paused: !paused });
+        } catch {
+          status.textContent = "Couldn't change that. Try again.";
+        }
+        pauseButton.disabled = false;
+      });
+      const selectButton = button("engage-text-button", "", () => {
+        selecting = !selecting;
+        chosen.clear();
+        status.textContent = "";
+        render();
+      });
+      const main = el("div", "engage-tools-row");
+      main.append(note, pauseButton, selectButton);
+
+      const picked = el("span", "engage-tools-picked");
+      picked.setAttribute("aria-live", "polite");
+      const visible = () => state.comments;
+      const pick = (comments) => {
+        comments.forEach((c) => chosen.add(c.id));
+        render();
+      };
+      const allButton = button("engage-text-button", "Select all", () => pick(visible()));
+      const sameButton = button("engage-text-button", "Add all by the same visitors", () => {
+        const uids = new Set(visible().filter((c) => chosen.has(c.id)).map((c) => c.uid));
+        pick(visible().filter((c) => uids.has(c.uid)));
+      });
+      sameButton.title = "Also select every other comment and reply posted from the same browsers as the selected ones";
+      const clearButton = button("engage-text-button", "Clear", () => {
+        chosen.clear();
+        render();
+      });
+      const wide = el("input");
+      wide.type = "checkbox";
+      wide.id = `engage-${pid}-wide`;
+      const wideLabel = el("label", "engage-tools-wide");
+      wideLabel.htmlFor = wide.id;
+      wideLabel.append(wide, el("span", "", "Also delete what these visitors posted on other projects"));
+      wideLabel.hidden = siteProjects().length < 2;
+      const deleteButton = button("engage-submit engage-danger", "", () => deleteChosen());
+      const bulk = el("div", "engage-tools-row engage-tools-bulk");
+      bulk.append(picked, allButton, sameButton, clearButton, deleteButton);
+      const status = el("p", "engage-status");
+      status.setAttribute("role", "status");
+      node.append(main, bulk, wideLabel, status);
+
+      function update() {
+        node.hidden = !isAuthor();
+        if (node.hidden) {
+          selecting = false;
+          chosen.clear();
+          return;
+        }
+        // Forget selections whose comments are gone.
+        const ids = new Set(state.comments.map((c) => c.id));
+        [...chosen].forEach((id) => ids.has(id) || chosen.delete(id));
+        note.textContent = paused
+          ? "New comments are paused. Only you can post."
+          : "Comments are open.";
+        pauseButton.textContent = paused ? "Resume comments" : "Pause new comments";
+        pauseButton.setAttribute("aria-pressed", String(paused));
+        selectButton.textContent = selecting ? "Done selecting" : "Select comments";
+        selectButton.setAttribute("aria-pressed", String(selecting));
+        bulk.hidden = !selecting;
+        wideLabel.hidden = !selecting || siteProjects().length < 2;
+        picked.textContent = `${exact.format(chosen.size)} selected`;
+        deleteButton.textContent = `Delete selected (${exact.format(chosen.size)})`;
+        deleteButton.disabled = chosen.size === 0;
+        sameButton.disabled = chosen.size === 0;
+        clearButton.disabled = chosen.size === 0;
+      }
+
+      function checkbox(c, named) {
+        const box = el("input", "engage-select");
+        box.type = "checkbox";
+        box.id = `engage-select-${c.id}`;
+        box.checked = chosen.has(c.id);
+        box.setAttribute("aria-label", `Select ${c.parent ? "reply" : "comment"} by ${named}`);
+        box.addEventListener("change", () => {
+          if (box.checked) chosen.add(c.id);
+          else chosen.delete(c.id);
+          update();
+        });
+        return box;
+      }
+
+      // Deletes the chosen comments with their replies, clears the pin if it was among
+      // them, and (if ticked) sweeps the other projects for the same visitors' comments.
+      async function deleteChosen() {
+        const picks = state.comments.filter((c) => chosen.has(c.id));
+        if (!picks.length) return;
+        deleteButton.disabled = true;
+        const doomed = new Map(); // document path → reference
+        const ids = new Set(picks.map((c) => c.id));
+        state.comments
+          .filter((c) => ids.has(c.id) || (c.parent && ids.has(c.parent)))
+          .forEach((c) => doomed.set(commentRef(c.id).path, commentRef(c.id)));
+        const unpin = [];
+        if (state.pinned && ids.has(state.pinned)) unpin.push(projectDoc(pid));
+        let elsewhere = 0;
+        try {
+          if (wide.checked && !wideLabel.hidden) {
+            status.textContent = "Looking through the other projects…";
+            // Your own comments never get swept up.
+            const uids = [...new Set(picks.map((c) => c.uid))].filter((uid) => uid && uid !== ENGAGE.authorUid);
+            for (const other of siteProjects().filter((p) => p !== pid)) {
+              const found = [];
+              for (const part of chunks(uids, 30)) {
+                const snap = await fs.getDocs(fs.query(projectCol(other, "comments"), fs.where("uid", "in", part)));
+                found.push(...snap.docs);
+              }
+              const tops = found.filter((d) => !d.data().parent).map((d) => d.id);
+              for (const part of chunks(tops, 30)) {
+                const snap = await fs.getDocs(fs.query(projectCol(other, "comments"), fs.where("parent", "in", part)));
+                found.push(...snap.docs);
+              }
+              found.forEach((d) => {
+                if (doomed.has(d.ref.path)) return;
+                doomed.set(d.ref.path, d.ref);
+                elsewhere += 1;
+              });
+              if (tops.length && tops.includes(pinnedId(await fs.getDoc(projectDoc(other))))) unpin.push(projectDoc(other));
+            }
+          }
+        } catch {
+          status.textContent = "Couldn't search the other projects. Nothing was deleted.";
+          update();
+          return;
+        }
+        status.textContent = "";
+        const replies = doomed.size - picks.length - elsewhere;
+        const parts = [`the ${exact.format(picks.length)} you selected`];
+        if (replies > 0) parts.push(`${count(replies, "reply", "replies")} to them`);
+        if (elsewhere > 0) parts.push(`${exact.format(elsewhere)} by the same visitors on other projects`);
+        const which = parts.length > 1 ? ` That's ${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}.` : "";
+        if (!confirm(`Delete ${count(doomed.size, "comment")}?${which} This can't be undone.`)) {
+          update();
+          return;
+        }
+        // A batch holds up to 500 writes; pins first, so no project points at a deleted comment.
+        const writes = [...unpin.map((ref) => (b) => b.set(ref, { pinned: null })), ...[...doomed.values()].map((ref) => (b) => b.delete(ref))];
+        let done = 0;
+        try {
+          for (const part of chunks(writes, 400)) {
+            const batch = fs.writeBatch(db);
+            part.forEach((write) => write(batch));
+            await batch.commit();
+            done += part.length;
+            status.textContent = `Deleting… ${Math.min(done, writes.length)} of ${writes.length}`;
+          }
+          chosen.clear();
+          status.textContent = `Deleted ${count(doomed.size, "comment")}.`;
+        } catch {
+          status.textContent = "Some comments couldn't be deleted. Check your connection and try again.";
+        }
+        render();
+      }
+
+      return { node, update, checkbox, selecting: () => selecting && isAuthor() };
+    }
+
     // Which comments this visitor has upvoted (one small read per comment shown).
     async function loadVotes() {
       const wanted = state.comments.filter((c) => !state.votes.has(c.id) && !state.pending.has(c.id));
@@ -615,7 +936,7 @@
       status.setAttribute("role", "status");
       if (!google) {
         panel.replaceChildren(
-          el("p", "", "Author: sign in with Google to reply as the author, pin comments and remove comments."),
+          el("p", "", "Author: sign in with Google to reply as the author, pin and delete comments, and pause new comments."),
           button("engage-submit", "Author sign in", async () => {
             try {
               await fb.authApi.signInWithPopup(fb.auth, new fb.authApi.GoogleAuthProvider());
@@ -627,7 +948,7 @@
         );
       } else if (isAuthor()) {
         panel.replaceChildren(
-          el("p", "", "Signed in as the author. Your comments show the Author badge, and you can pin or delete any comment."),
+          el("p", "", "Signed in as the author. Your comments show the Author badge, and you can pin or delete any comment. Above the comments: pause new comments, or select many at once to delete spam."),
           button("engage-text-button", "Sign out", () => fb.authApi.signOut(fb.auth)),
         );
       } else {
@@ -644,11 +965,29 @@
     onUserChange.add(() => {
       state.votes.clear();
       state.replyTo = null;
-      const fresh = composeForm(null);
-      compose.replaceWith(fresh);
-      compose = fresh;
+      if (pauseLoaded) rebuildCompose();
       refresh();
       loadVotes();
+    });
+    // The pause switch: swap the comment box for a note (or back), and hide Reply while paused.
+    let pauseLoaded = false;
+    onPauseChange.add(() => {
+      if (!pauseLoaded) return;
+      if (isAuthor()) return refresh(); // Nothing changes for you but the switch itself.
+      state.replyTo = null;
+      rebuildCompose();
+      refresh();
+    });
+    watchPause().then(() => {
+      pauseLoaded = true;
+      rebuildCompose();
+      refresh();
+      // Opened from a card's "Leave a comment" link: go straight to the comment box.
+      if (full && location.hash === "#write") {
+        const box = compose.querySelector("textarea") || compose;
+        box.scrollIntoView({ block: "center" });
+        if (box.focus) box.focus({ preventScroll: true });
+      }
     });
 
     // Comments and the pin load side by side; nothing is drawn until both are in, so the
@@ -698,12 +1037,6 @@
       },
     );
     root.hidden = false;
-    // Opened from a card's "Add yours" link: go straight to the comment box.
-    if (full && location.hash === "#write") {
-      const box = compose.querySelector("textarea");
-      box.scrollIntoView({ block: "center" });
-      box.focus({ preventScroll: true });
-    }
   }
 
   // ---------------------------------------------------------------- start

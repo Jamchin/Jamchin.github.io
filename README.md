@@ -90,14 +90,37 @@ The data lives in a free Google Firebase project that you own. Until `engage-con
 
 - Visitors don't sign in. Each browser gets an anonymous ID, which allows one like per project and one upvote per comment. A different browser or device, or clearing site data, counts as a new person.
 - A view counts at most once every 30 minutes per visitor, and your own visits don't count while you're signed in as the author. Pages on this site count their own visits. Projects hosted elsewhere, such as Notion, count a view when their card is opened from the homepage.
-- Comments are plain text up to 1000 characters, with an optional name up to 40. Each visitor waits 15 seconds between posts. Nobody else can post as "James Qin", "jamesqin" or "author".
+- Comments are plain text, never HTML, up to 1,000 words, with an optional name up to 40 characters. Nobody else can post as "James Qin", "jamesqin" or "author". Limits and spam tools are under "Limits and spam" below.
 - Signed in as the author, you see **Delete** on every comment; deleting a comment also removes its replies. Visitors can delete their own comments.
 - Signed in as the author, you also see **Pin** on every comment that isn't a reply. A pinned comment shows first, marked "Pinned by James Qin", whichever way the comments are sorted: on the comments page, in the project page's preview, and on the homepage card. Each project has one pin, so pinning another comment replaces it. **Unpin** puts the comments back in their usual order.
 - To see or remove anything directly, use **Firebase console → Firestore Database → Data**, under `projects/<id>/viewers`, `likes` and `comments`. A project's pin is the `pinned` field on its own `projects/<id>` document.
 
+### Limits and spam
+
+`firestore.rules` enforces these, so they hold even against someone who skips the website and writes to the database directly:
+
+- **One person:** at most 40 comments a day (days start at midnight UTC), at least 15 seconds apart. Replies count. Your own comments as the author have no limit.
+- **Length:** 1,000 words a comment, and 10,000 characters as a backstop for very long words. The comment box shows a word count once a comment passes 800 words.
+- **Plain text:** comments are always shown as text, never run as HTML or code. Invisible characters that flip the direction of the text are removed before posting and refused by the rules.
+
+To change a limit, change it in both places: the `LIMITS` lines near the top of `firestore.rules` (then publish the rules again) and the matching numbers near the top of `engage.js` (they only shape the messages visitors see).
+
+Signed in as the author, the comments page has an **Author tools** box above the comments:
+
+- **Pause new comments** stops everyone but you from posting, on every project, until you press **Resume comments**. Visitors see "New comments are paused" in place of the comment box, and Reply is hidden. Reading, likes and upvotes keep working.
+- **Select comments** puts a checkbox on each comment for removing spam in one go. **Select all** ticks everything on the page. **Add all by the same visitors** ticks every other comment from the browsers you've already ticked. Tick **Also delete what these visitors posted on other projects** to sweep every project in `config.js` too. **Delete selected** asks once, then removes the comments, their replies, and any pin among them.
+
+A visitor's limits follow their anonymous ID, so someone who clears their browser data starts fresh. If that ever becomes a problem, see App Check under "More protection" below.
+
+### More protection (optional)
+
+- **Restrict the API key:** in Google Cloud console → APIs & Services → Credentials, open the Browser key for this Firebase project and, under **Website restrictions**, allow only `jamchin.github.io/*` and `localhost:*/*`.
+- **App Check:** Firebase console → App Check can require a reCAPTCHA check before the database accepts writes, which stops most scripts. It needs a small addition to `engage.js`.
+- **Watch usage:** the free Spark plan never charges you; if a flood used up the day's free reads or writes, comments would pause until the next day. Firebase console → Usage and billing shows how close you are.
+
 ### Email when someone comments
 
-Each time a visitor posts a comment or reply, you can get an email with the project, their name, what they wrote, and a link straight to it. Your own comments as the author don't send one. Firebase can only send email on its paid plan, so this uses Web3Forms, a free service (250 emails a month) that needs no card.
+Each time a visitor posts a comment or reply, you can get an email with the project, their name, what they wrote, and a link straight to it. Your own comments as the author don't send one. You get at most one email every 10 minutes, for the whole site: comments posted in between don't send their own, and the next email says how many there were ("+3 more" in the subject). So a flood of spam sends you at most six emails an hour. Firebase can only send email on its paid plan, so this uses Web3Forms, a free service (250 emails a month) that needs no card.
 
 1. Go to [web3forms.com](https://web3forms.com), enter the email address you want the notifications sent to, and create an access key. Web3Forms emails the key to you.
 2. Paste the key into `engage-config.js` as `notifyKey`, between the quotes. Commit and push.

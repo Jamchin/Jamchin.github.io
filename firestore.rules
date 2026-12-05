@@ -22,6 +22,12 @@ service cloud.firestore {
       return ['james qin', 'jamesqin', 'author'];
     }
 
+    // LIMITS. engage.js uses the same numbers for its messages; change both together.
+    function maxWords() { return 1000; }   // words in one comment
+    function maxChars() { return 10000; }  // characters in one comment, a backstop for very long words
+    function dailyLimit() { return 40; }   // comments per visitor per day (days start at midnight UTC)
+    function dayNow() { return int(request.time.toMillis() / 86400000); }
+
     function signedIn() { return request.auth != null; }
     function isMe(uid) { return signedIn() && request.auth.uid == uid; }
     function validProject(pid) { return pid.matches('[a-z0-9-]{1,40}'); }
@@ -32,15 +38,22 @@ service cloud.firestore {
       return /databases/$(database)/documents/projects/$(pid)/comments/$(cid)/votes/$(request.auth.uid);
     }
 
-    // A new comment: plain text up to 1000 characters, an optional name up to 40,
-    // marked as the author's only when the author wrote it. Replies go one level deep.
+    // Invisible characters that can flip the direction of the text around them.
+    function plainText(value) {
+      return !value.matches('(?s).*[\\x{202A}-\\x{202E}\\x{2066}-\\x{2069}].*');
+    }
+
+    // A new comment: plain text up to maxWords() words, an optional name up to 40
+    // characters, marked as the author's only when the author wrote it. Replies go one level deep.
     function validComment(pid, d) {
       return signedIn()
         && d.keys().hasOnly(['text', 'name', 'uid', 'author', 'parent', 'createdAt', 'upvotes'])
         && d.keys().hasAll(['text', 'name', 'uid', 'author', 'parent', 'createdAt', 'upvotes'])
         && d.uid == request.auth.uid
-        && d.text is string && d.text.trim().size() > 0 && d.text.size() <= 1000
+        && d.text is string && d.text.trim().size() > 0 && d.text.size() <= maxChars()
+        && d.text.trim().split('\\s+').size() <= maxWords()
         && d.name is string && d.name.size() <= 40
+        && plainText(d.text) && plainText(d.name)
         && d.author == isAuthor()
         && (isAuthor() || !(d.name.trim().lower() in authorNames()))
         && d.createdAt == request.time
@@ -86,13 +99,15 @@ service cloud.firestore {
       }
 
       // COMMENTS — anyone can read. Writers must also stamp /commenters (below),
-      // which spaces out posts from one visitor. Upvotes change only together
-      // with that visitor's vote document, so each visitor counts once.
+      // which spaces out and counts posts from one visitor. While the author has
+      // paused comments (site/settings), only the author can post. Upvotes change
+      // only together with that visitor's vote document, so each visitor counts once.
       match /comments/{cid} {
         allow read: if true;
         allow create: if validProject(pid)
           && validComment(pid, request.resource.data)
-          && getAfter(/databases/$(database)/documents/commenters/$(request.auth.uid)).data.last == request.time;
+          && getAfter(/databases/$(database)/documents/commenters/$(request.auth.uid)).data.last == request.time
+          && (isAuthor() || !commentsPaused());
         allow update: if signedIn()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['upvotes'])
           && ((request.resource.data.upvotes == resource.data.upvotes + 1
@@ -113,15 +128,60 @@ service cloud.firestore {
       }
     }
 
-    // When each visitor last posted. Visitors wait 15 seconds between posts; the author doesn't.
+    // When each visitor last posted (last), and how many comments they've posted on
+    // this day (day, count). Visitors wait 15 seconds between posts and may post
+    // dailyLimit() a day; the author has neither limit.
     match /commenters/{uid} {
+      allow read: if isMe(uid);
       allow create: if isMe(uid)
-        && request.resource.data.keys().hasOnly(['last'])
-        && request.resource.data.last == request.time;
-      allow update: if isMe(uid)
-        && request.resource.data.keys().hasOnly(['last'])
+        && request.resource.data.keys().hasOnly(['last', 'day', 'count'])
         && request.resource.data.last == request.time
-        && (isAuthor() || request.time > resource.data.last + duration.value(15, 's'));
+        && request.resource.data.day == dayNow()
+        && request.resource.data.count == 1;
+      allow update: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['last', 'day', 'count'])
+        && request.resource.data.last == request.time
+        && request.resource.data.day == dayNow()
+        && (isAuthor() || request.time > resource.data.last + duration.value(15, 's'))
+        && ((resource.data.get('day', -1) == dayNow()
+              && request.resource.data.count == resource.data.get('count', 0) + 1
+              && (isAuthor() || request.resource.data.count <= dailyLimit()))
+          || (resource.data.get('day', -1) != dayNow()
+              && request.resource.data.count == 1));
+    }
+
+    // SITE SETTINGS — the author's switch for pausing new comments from visitors.
+    function commentsPaused() {
+      return exists(/databases/$(database)/documents/site/settings)
+        && get(/databases/$(database)/documents/site/settings).data.paused == true;
+    }
+    match /site/settings {
+      allow read: if true;
+      allow create, update: if isAuthor()
+        && request.resource.data.keys().hasOnly(['paused'])
+        && request.resource.data.paused is bool;
+    }
+
+    // COMMENT EMAILS — at most one every 10 minutes, for the whole site. A visitor who
+    // posted in the last two minutes may claim the next email (last), or, if one went
+    // out less than 10 minutes ago, add their comment to the count for the next (missed).
+    function postedJustNow() {
+      return get(/databases/$(database)/documents/commenters/$(request.auth.uid)).data.last
+        > request.time - duration.value(2, 'm');
+    }
+    match /site/notify {
+      allow read: if signedIn();
+      allow create: if signedIn() && postedJustNow()
+        && request.resource.data.keys().hasOnly(['last', 'missed'])
+        && request.resource.data.last == request.time
+        && request.resource.data.missed == 0;
+      allow update: if signedIn() && postedJustNow()
+        && request.resource.data.keys().hasOnly(['last', 'missed'])
+        && ((request.resource.data.last == request.time
+              && request.resource.data.missed == 0
+              && request.time > resource.data.last + duration.value(10, 'm'))
+          || (request.resource.data.last == resource.data.last
+              && request.resource.data.missed == resource.data.missed + 1));
     }
   }
 }
