@@ -14,5 +14,8 @@ const ENGAGE = {
   // Your author ID (README step 7). Comments from this ID get the Author badge.
   authorUid: "vNVVnpAcXzf7rNvNCjQ68DVsAdJ3",
   authorName: "James Qin",
+  // Email me when a visitor comments: paste a free Web3Forms access key here
+  // (README → "Email when someone comments"). Leave "" for no emails.
+  notifyKey: "02ea8592-b389-4fba-a1c2-b4fcac6916b4",
   // Project IDs and titles for comments.html come from config.js → projects (id, title, url).
 };

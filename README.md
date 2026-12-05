@@ -17,7 +17,7 @@ Open `index.html` in a browser. To make a change, open the relevant file in a te
 | HONG MK2 headings and walkthrough text | `hong-mk2.html` |
 | HONG MK2 images, videos, GitHub link, or software pipeline descriptions | `hong-mk2-config.js` |
 | HONG MK2 layout or walkthrough behavior | `hong-mk2.css` or `hong-mk2.js` |
-| Views, likes and comments: settings | `engage-config.js` |
+| Views, likes and comments: settings, including comment emails | `engage-config.js` |
 | Views, likes and comments: behavior and look | `engage.js`, `engage.css` |
 | The all-comments page | `comments.html`, `comments-page.js` |
 | Who may like, comment, upvote and delete | `firestore.rules` (paste into Firebase) |
@@ -94,6 +94,16 @@ The data lives in a free Google Firebase project that you own. Until `engage-con
 - Signed in as the author, you see **Delete** on every comment; deleting a comment also removes its replies. Visitors can delete their own comments.
 - Signed in as the author, you also see **Pin** on every comment that isn't a reply. A pinned comment shows first, marked "Pinned by James Qin", whichever way the comments are sorted: on the comments page, in the project page's preview, and on the homepage card. Each project has one pin, so pinning another comment replaces it. **Unpin** puts the comments back in their usual order.
 - To see or remove anything directly, use **Firebase console → Firestore Database → Data**, under `projects/<id>/viewers`, `likes` and `comments`. A project's pin is the `pinned` field on its own `projects/<id>` document.
+
+### Email when someone comments
+
+Each time a visitor posts a comment or reply, you can get an email with the project, their name, what they wrote, and a link straight to it. Your own comments as the author don't send one. Firebase can only send email on its paid plan, so this uses Web3Forms, a free service (250 emails a month) that needs no card.
+
+1. Go to [web3forms.com](https://web3forms.com), enter the email address you want the notifications sent to, and create an access key. Web3Forms emails the key to you.
+2. Paste the key into `engage-config.js` as `notifyKey`, between the quotes. Commit and push.
+3. Test it: open a project page in a private window, so you're not signed in as the author, and post a comment. The email can take a minute. If it doesn't arrive, check your spam folder and mark it "Not spam".
+
+The key sits in the page's code, like the Firebase settings. That's how Web3Forms is meant to be used: it can only send email to you, never to anyone else. If junk ever starts arriving through it, create a new key and replace the old one. To stop the emails, set `notifyKey` back to `""`.
 
 ### Add comments to another project page
 

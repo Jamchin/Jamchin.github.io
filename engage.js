@@ -271,6 +271,30 @@
     bar.hidden = false;
   }
 
+  // ---------------------------------------------------------------- email
+  // Emails the author about a visitor's new comment or reply, through Web3Forms
+  // (engage-config.js → notifyKey; README → "Email when someone comments"). It runs in the
+  // commenter's browser once the comment is saved. If it fails, the comment still stands.
+  function notifyAuthor(pid, c) {
+    if (!ENGAGE.notifyKey) return;
+    const project = typeof SITE !== "undefined" && SITE.projects ? SITE.projects.find((p) => p.id === pid) : null;
+    const title = project ? project.title : document.title.split(" | ")[0].replace(/^Comments · /, "") || pid;
+    const message = {
+      access_key: ENGAGE.notifyKey,
+      subject: `${c.parent ? "New reply" : "New comment"} on ${title}`,
+      from_name: "Portfolio comments",
+      Name: c.name || "Anonymous",
+      Comment: c.text,
+    };
+    if (c.parent) message["In reply to"] = c.parent;
+    message["Open it"] = new URL(`${commentsPage(pid)}#c-${c.id}`, location.href).href;
+    fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(message),
+    }).catch(() => {});
+  }
+
   // ---------------------------------------------------------------- comments
   function mountComments(root) {
     const pid = projectOf(root.dataset.engageComments);
@@ -385,6 +409,15 @@
             upvotes: 0,
           });
           await batch.commit();
+          if (!author) {
+            const replyingTo = parent ? state.comments.find((c) => c.id === parent) : null;
+            notifyAuthor(pid, {
+              id: posted.id,
+              name: display,
+              text: body,
+              parent: replyingTo ? `${replyingTo.name || "Anonymous"}: “${replyingTo.text.slice(0, 200)}”` : "",
+            });
+          }
           state.drafts.delete(key);
           text.value = "";
           status.textContent = "";
