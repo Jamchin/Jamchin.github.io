@@ -14,7 +14,7 @@ service cloud.firestore {
 
     // Replace PASTE_AUTHOR_ID with your author ID (README step 7). Keep the quotes.
     function isAuthor() {
-      return request.auth != null && request.auth.uid == 'PASTE_AUTHOR_ID';
+      return request.auth != null && request.auth.uid == 'vNVVnpAcXzf7rNvNCjQ68DVsAdJ3';
     }
     // Names nobody else may post under, written in lowercase.
     function authorNames() {
