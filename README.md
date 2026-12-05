@@ -92,7 +92,8 @@ The data lives in a free Google Firebase project that you own. Until `engage-con
 - A view counts at most once every 30 minutes per visitor, and your own visits don't count while you're signed in as the author. Pages on this site count their own visits. Projects hosted elsewhere, such as Notion, count a view when their card is opened from the homepage.
 - Comments are plain text up to 1000 characters, with an optional name up to 40. Each visitor waits 15 seconds between posts. Nobody else can post as "James Qin", "jamesqin" or "author".
 - Signed in as the author, you see **Delete** on every comment; deleting a comment also removes its replies. Visitors can delete their own comments.
-- To see or remove anything directly, use **Firebase console → Firestore Database → Data**, under `projects/<id>/viewers`, `likes` and `comments`.
+- Signed in as the author, you also see **Pin** on every comment that isn't a reply. A pinned comment shows first, marked "Pinned by James Qin", whichever way the comments are sorted: on the comments page, in the project page's preview, and on the homepage card. Each project has one pin, so pinning another comment replaces it. **Unpin** puts the comments back in their usual order.
+- To see or remove anything directly, use **Firebase console → Firestore Database → Data**, under `projects/<id>/viewers`, `likes` and `comments`. A project's pin is the `pinned` field on its own `projects/<id>` document.
 
 ### Add comments to another project page
 

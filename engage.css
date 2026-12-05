@@ -387,6 +387,25 @@
   background: var(--e-accent);
   color: var(--e-bg);
 }
+/* "Pinned by James Qin", above the pinned comment. */
+.engage-pinned {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
+  color: var(--e-muted);
+  font: 11px/1.4 var(--e-mono);
+  letter-spacing: 0.06em;
+}
+.engage-pinned .engage-icon svg,
+.card-talk-label .engage-icon svg {
+  width: 13px;
+  height: 13px;
+}
+.card-talk-label .engage-icon {
+  vertical-align: -2px;
+  margin-right: 5px;
+}
 .engage-meta {
   display: flex;
   flex-wrap: wrap;

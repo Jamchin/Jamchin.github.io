@@ -67,6 +67,7 @@
   const ICONS = {
     eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
     thumb: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M7 10v11H3V10h4Zm0 0 4-8a3 3 0 0 1 3 3v4h5.6a2 2 0 0 1 2 2.3l-1.4 8a2 2 0 0 1-2 1.7H7"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 17v5M8 3h8M9 3v7.5L6 14v3h12v-3l-3-3.5V3"/></svg>',
   };
   function icon(name) {
     const node = el("span", "engage-icon");
@@ -125,6 +126,8 @@
       createdAt: data.createdAt && data.createdAt.toDate ? data.createdAt.toDate() : new Date(),
     };
   }
+  // The project's pinned comment ID (projects/<id> → pinned), or null. Only the author can set it.
+  const pinnedId = (snap) => (snap && snap.exists() && typeof snap.data().pinned === "string" ? snap.data().pinned : null);
   // "Top": most upvotes first, newest first among equals.
   const byNewest = (a, b) => b.createdAt - a.createdAt;
   const byTop = (a, b) => b.upvotes - a.upvotes || byNewest(a, b);
@@ -210,17 +213,24 @@
     node.hidden = false;
   }
 
-  // Homepage cards: the top comment and a nudge to join in, linking to comments.html.
+  // Homepage cards: the pinned comment (or else the top one) and a nudge to join in, linking to comments.html.
   async function mountTalk(node) {
     const pid = node.dataset.engageTalk;
     const { fs } = fb;
     const comments = projectCol(pid, "comments");
-    const [total, top] = await Promise.all([
+    const [total, top, project] = await Promise.all([
       fs.getCountFromServer(comments),
       fs.getDocs(fs.query(comments, fs.orderBy("upvotes", "desc"), fs.limit(6))),
+      fs.getDoc(projectDoc(pid)).catch(() => null),
     ]);
     const n = total.data().count;
-    const best = top.docs.map(toComment).filter((c) => !c.parent).sort(byTop)[0];
+    let pinned = null;
+    const pin = pinnedId(project);
+    if (pin) {
+      const snap = await fs.getDoc(projectDoc(pid, "comments", pin)).catch(() => null);
+      if (snap && snap.exists()) pinned = toComment(snap);
+    }
+    const best = pinned || top.docs.map(toComment).filter((c) => !c.parent).sort(byTop)[0];
     const links = el("p", "card-talk-links");
     const link = (text, hash = "") => {
       const a = el("a", "", text);
@@ -233,7 +243,10 @@
       if (best.author) by.append(el("span", "engage-badge", "Author"));
       by.append(el("span", "engage-time", ago(best.createdAt)));
       links.append(link(n > 1 ? `See all ${count(n, "comment")} →` : "Open comments →"), link("Leave a comment", "#write"));
-      node.replaceChildren(el("p", "card-talk-label", "Top comment"), el("p", "card-talk-quote", best.text), by, links);
+      const label = el("p", "card-talk-label");
+      if (pinned) label.append(icon("pin"), "Pinned comment");
+      else label.textContent = "Top comment";
+      node.replaceChildren(label, el("p", "card-talk-quote", best.text), by, links);
     } else if (n) {
       // Only replies came back in the top few (rare): skip the quote.
       links.append(link(`See all ${count(n, "comment")} →`), link("Leave a comment", "#write"));
@@ -270,7 +283,7 @@
     const { fs, db } = fb;
     const commentRef = (cid) => projectDoc(pid, "comments", cid);
     const pageUrl = commentsPage(pid);
-    const state = { comments: [], votes: new Map(), pending: new Set(), sort: "top", replyTo: null, drafts: new Map(), loaded: false };
+    const state = { comments: [], votes: new Map(), pending: new Set(), sort: "top", replyTo: null, drafts: new Map(), loaded: false, pinned: null };
 
     const head = el("div", "engage-head");
     const total = el("p", "engage-total");
@@ -396,7 +409,13 @@
       return form;
     }
 
-    const ordered = (comments) => [...comments].sort(state.sort === "new" ? byNewest : byTop);
+    // Sorted by Top or Newest, with the pinned comment always first.
+    function ordered(comments) {
+      const sorted = [...comments].sort(state.sort === "new" ? byNewest : byTop);
+      const at = sorted.findIndex((c) => c.id === state.pinned);
+      if (at > 0) sorted.unshift(...sorted.splice(at, 1));
+      return sorted;
+    }
 
     function render() {
       const tops = state.comments.filter((c) => !c.parent);
@@ -416,6 +435,7 @@
       if (focused && list.querySelector(`#${CSS.escape(focused)}`)) document.getElementById(focused).focus();
       empty.hidden = !state.loaded || tops.length > 0;
       topLabel.hidden = tops.length === 0;
+      topLabel.textContent = shown.length && shown[0].id === state.pinned ? "Pinned comment" : "Top comment";
       seeAll.hidden = n < 2;
       seeAll.textContent = `See all ${count(n, "comment")} →`;
       renderPanel();
@@ -425,6 +445,8 @@
       const li = el("li", "engage-comment");
       li.id = `c-${c.id}`;
       if (c.author) li.classList.add("is-author");
+      const pinned = !c.parent && c.id === state.pinned;
+      if (pinned) li.classList.add("is-pinned");
       const named = c.name || "Anonymous";
       const avatar = el("span", "engage-avatar", c.name ? c.name.trim().charAt(0).toUpperCase() : "?");
       avatar.setAttribute("aria-hidden", "true");
@@ -459,8 +481,18 @@
           actions.append(reply);
         }
       }
+      if (!c.parent && isAuthor()) {
+        const pin = button("engage-text-button", pinned ? "Unpin" : "Pin", () => setPin(pinned ? null : c.id));
+        pin.title = pinned ? "Stop showing this comment first" : "Show this comment first, for everyone";
+        actions.append(pin);
+      }
       if (isAuthor() || c.uid === user.uid) {
         actions.append(button("engage-text-button engage-delete", "Delete", () => remove(c, replies)));
+      }
+      if (pinned) {
+        const tag = el("p", "engage-pinned");
+        tag.append(icon("pin"), el("span", "", `Pinned by ${ENGAGE.authorName || "the author"}`));
+        body.append(tag);
       }
       body.append(meta, el("p", "engage-text", c.text), actions);
       if (state.replyTo === c.id) body.append(composeForm(c.id));
@@ -498,12 +530,28 @@
       state.pending.delete(c.id);
     }
 
+    // Author only: pin a comment (one per project; pinning another replaces it), or unpin with null.
+    async function setPin(cid) {
+      const before = state.pinned;
+      state.pinned = cid;
+      render();
+      try {
+        await fs.setDoc(projectDoc(pid), { pinned: cid });
+      } catch {
+        state.pinned = before;
+        render();
+        alert("Couldn't change the pinned comment. Try again.");
+      }
+    }
+
     async function remove(c, replies) {
       if (!confirm(c.parent ? "Delete this reply?" : "Delete this comment?")) return;
       const batch = fs.writeBatch(db);
       batch.delete(commentRef(c.id));
-      // The author's delete takes the replies with it. A visitor's leaves them hidden.
+      // The author's delete takes the replies with it, and the pin if this comment had it.
+      // A visitor's leaves the replies hidden.
       if (isAuthor()) replies.forEach((r) => batch.delete(commentRef(r.id)));
+      if (isAuthor() && c.id === state.pinned) batch.set(projectDoc(pid), { pinned: null });
       try {
         await batch.commit();
       } catch {
@@ -519,7 +567,7 @@
       const snaps = await Promise.all(wanted.map((c) => fs.getDoc(fs.doc(commentRef(c.id), "votes", uid)).catch(() => null)));
       if (uid !== user.uid) return;
       snaps.forEach((snap, i) => state.votes.set(wanted[i].id, Boolean(snap && snap.exists())));
-      render();
+      refresh();
     }
 
     // Author sign-in, only on comments.html. Shown when the address ends in ?author or
@@ -534,7 +582,7 @@
       status.setAttribute("role", "status");
       if (!google) {
         panel.replaceChildren(
-          el("p", "", "Author: sign in with Google to reply as the author and remove comments."),
+          el("p", "", "Author: sign in with Google to reply as the author, pin comments and remove comments."),
           button("engage-submit", "Author sign in", async () => {
             try {
               await fb.authApi.signInWithPopup(fb.auth, new fb.authApi.GoogleAuthProvider());
@@ -546,7 +594,7 @@
         );
       } else if (isAuthor()) {
         panel.replaceChildren(
-          el("p", "", "Signed in as the author. Your comments show the Author badge, and you can delete any comment."),
+          el("p", "", "Signed in as the author. Your comments show the Author badge, and you can pin or delete any comment."),
           button("engage-text-button", "Sign out", () => fb.authApi.signOut(fb.auth)),
         );
       } else {
@@ -566,10 +614,40 @@
       const fresh = composeForm(null);
       compose.replaceWith(fresh);
       compose = fresh;
-      render();
+      refresh();
       loadVotes();
     });
 
+    // Comments and the pin load side by side; nothing is drawn until both are in, so the
+    // preview doesn't show the top comment and then jump to the pinned one.
+    let pinLoaded = false;
+    let arrived = false;
+    function refresh() {
+      if (!state.loaded || !pinLoaded) return;
+      render();
+      if (arrived) return;
+      arrived = true;
+      // Opened from a "Reply" or "View replies" link: bring that comment into view.
+      if (full && location.hash.startsWith("#c-")) {
+        const target = document.getElementById(location.hash.slice(1));
+        if (target) {
+          target.classList.add("is-target");
+          target.scrollIntoView({ block: "center" });
+        }
+      }
+    }
+    fs.onSnapshot(
+      projectDoc(pid),
+      (snap) => {
+        state.pinned = pinnedId(snap);
+        pinLoaded = true;
+        refresh();
+      },
+      () => {
+        pinLoaded = true;
+        refresh();
+      },
+    );
     const query = fs.query(projectCol(pid, "comments"), fs.orderBy("createdAt", "desc"), fs.limit(500));
     fs.onSnapshot(
       query,
@@ -577,18 +655,9 @@
         const comments = snap.docs.map(toComment);
         const ids = new Set(comments.map((c) => c.id));
         state.comments = comments.filter((c) => !c.parent || ids.has(c.parent)); // Replies to deleted comments stay hidden.
-        const first = !state.loaded;
         state.loaded = true;
-        render();
+        refresh();
         loadVotes();
-        // Opened from a "Reply" or "View replies" link: bring that comment into view.
-        if (first && full && location.hash.startsWith("#c-")) {
-          const target = document.getElementById(location.hash.slice(1));
-          if (target) {
-            target.classList.add("is-target");
-            target.scrollIntoView({ block: "center" });
-          }
-        }
       },
       () => {
         empty.hidden = false;

@@ -7,7 +7,8 @@ rules_version = '2';
 //
 // Every visitor is signed in anonymously by engage.js, so each browser has its
 // own ID. These rules are what make the counts trustworthy: one like per ID, one
-// upvote per ID per comment, and only the author's ID can post as the author.
+// upvote per ID per comment, and only the author's ID can post as the author or
+// pin a comment.
 // ============================================================================
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -49,6 +50,16 @@ service cloud.firestore {
     }
 
     match /projects/{pid} {
+
+      // THE PROJECT'S OWN DOCUMENT holds its pinned comment: one per project, set
+      // only by the author. pinned is a top-level comment's ID, or null for none.
+      allow read: if true;
+      allow create, update: if isAuthor() && validProject(pid)
+        && request.resource.data.keys().hasOnly(['pinned'])
+        && (request.resource.data.pinned == null
+          || (request.resource.data.pinned is string
+            && exists(comment(pid, request.resource.data.pinned))
+            && get(comment(pid, request.resource.data.pinned)).data.parent == null));
 
       // VIEWS — one document per visitor holding how many times they viewed.
       // A visit counts again only after 30 minutes.
