@@ -62,5 +62,7 @@ const meta = { source: path.basename(input), sha256: createHash('sha256').update
   vertexCount: pos.length / 3, normalOffset: pos.byteLength, indexOffset: pos.byteLength + nor.byteLength + (4 - nor.byteLength % 4) % 4,
   bounds: { min: gmin, max: gmax }, parts, tree, groups };
 await fs.writeFile(path.join(out, 'mk1.json'), JSON.stringify(meta));
+// file:// fallback: browsers block fetch() from a double-clicked HTML file, so the same data is also written as a script.
+await fs.writeFile(path.join(out, 'mk1-data.js'), 'window.MK1_DATA=' + JSON.stringify({ meta, bin: bin.toString('base64') }) + ';');
 console.log(`${parts.length} parts, ${I.length / 3} tris, ${(bin.length / 1e6).toFixed(2)} MB`);
 console.log('bounds', gmin.map(Math.round), gmax.map(Math.round));

@@ -16,10 +16,15 @@ async function init(root) {
   const canvas = root.querySelector('canvas');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   setStatus(root, 'Loading model…');
-  const [meta, buf] = await Promise.all([
-    fetch(base + 'mk1.json').then(r => r.json()),
-    fetch(base + 'mk1.bin').then(r => r.arrayBuffer()),
-  ]);
+  let meta, buf;
+  if (location.protocol === 'file:') {
+    // A double-clicked page can't fetch() local files, so read the same data from a script tag instead.
+    await new Promise((res, rej) => { const s = document.createElement('script'); s.src = base + 'mk1-data.js'; s.onload = res; s.onerror = rej; document.head.append(s); });
+    const d = window.MK1_DATA; meta = d.meta;
+    const bytes = Uint8Array.from(atob(d.bin), c => c.charCodeAt(0)); buf = bytes.buffer; window.MK1_DATA = null;
+  } else {
+    [meta, buf] = await Promise.all([fetch(base + 'mk1.json').then(r => r.json()), fetch(base + 'mk1.bin').then(r => r.arrayBuffer())]);
+  }
   const positions = new Float32Array(buf, 0, meta.vertexCount * 3);
   const normals = new Int8Array(buf, meta.normalOffset, meta.vertexCount * 3);
   const indices = new Uint32Array(buf, meta.indexOffset);
