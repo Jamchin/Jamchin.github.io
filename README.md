@@ -22,13 +22,43 @@ Open `index.html` in a browser. To make a change, open the relevant file in a te
 | The all-comments page | `comments.html`, `comments-page.js` |
 | Who may like, comment, upvote and delete | `firestore.rules` (paste into Firebase) |
 
-## Add a homepage project
+## Add a new project
 
-1. Put the photo in `assets/`. Match its filename and capitalization exactly.
-2. In `config.js`, find `projects`. Copy one complete card, including its braces and the comma between cards.
-3. Give it a new `id` (lowercase letters, numbers and dashes, such as `claw-machine`). That's all the card needs for its views, likes, comment preview and comments page, and they're stored under that id, so don't change it later. Change its title, description, image path, and image description (`imageAlt`). Set `url` to a local page such as `robotics-final.html` or a full external URL.
-4. Set `group` to `personal`, `professional`, `school`, or `club`. This controls the filter. The separate `category` field is the text printed on the card.
-5. Refresh the homepage, select the matching filter, and open the card. Cards appear in their order in the file.
+A project card is one block in `config.js`. You don't need to touch any HTML, CSS or JavaScript.
+
+1. **Add the photo.** Put it in `assets/`. Match its filename and capitalization exactly, because the live site is case-sensitive. A GIF works too. Cards show the image 245 px tall and crop it to fill the width, so a landscape picture works best.
+2. **Copy a card.** In `config.js`, find `projects` and copy one complete card, from its `{` to its `},`. Paste it where you want the new card: cards appear on the homepage in the same order as in the file.
+3. **Fill in the fields:**
+
+   ```js
+   {
+     id: "claw-machine", // Lowercase letters, numbers and dashes. Must be new, and never change it once it's live.
+     title: "Claw Machine",
+     group: "personal", // The homepage filter: personal, professional, school or club.
+     category: "PERSONAL · COMPLETED", // The small label printed on the card.
+     description: "One sentence about the project.",
+     image: "assets/ClawMachine.png",
+     imageAlt: "Claw machine gantry with its claw lowered", // Describes the photo for screen readers.
+     url: "https://...", // A page on this site, such as "robotics-final.html", a full link (Notion, Google Sites), or "" for "coming soon".
+     accent: "coral", // The card's highlight color: coral, blue, lime or amber.
+   },
+   ```
+
+4. **Check it.** Save, refresh the homepage, select the card's filter, and open the card. See "Preview changes" below.
+5. **Publish.** Commit and push.
+
+The `id` is all the card needs for its views, Like button, top-comment preview and its own comments page (`comments.html?project=<id>`); there's nothing else to edit. Views, likes and comments are stored under the `id`, which is why it must never change. For a project hosted elsewhere, such as Notion, a view counts when someone opens the card.
+
+**Optional: give the project its own page on this site,** like `robotics-final.html`. Make the new HTML page, set the card's `url` to its file name, and add the Like button and comments to it as described in "Add comments to another project page" below.
+
+## Add an experience or education card
+
+The Experience section is built from `timeline` in `config.js`. Each block there is one row with a date marker, and the cards inside it share that marker.
+
+- **Add to an existing row:** copy one card inside that row's `cards`, from `{` to `},`.
+- **Start a new row:** copy a whole row, from the `{` before its `date` to the `},` after its `cards`, and change `date`.
+
+In each card, set `title`, `subtitle` and `detail` (the dates). For the logo, put a square image in `assets/` and set `icon` to its path; it's shown 50 px wide with rounded corners, so a white or solid background reads best. `initials` is shown instead when `icon` is `""`. `accent` is the card's color: coral, blue, lime or amber. Rows appear in the same order as in the file, and `gap` sets the space below a row.
 
 ## Update the robotics final
 

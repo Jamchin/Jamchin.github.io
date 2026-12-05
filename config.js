@@ -115,7 +115,7 @@ const SITE = {
     },
     {
       date: "2025 — 2029",
-      gap: "0rem",
+      gap: "2rem",
       cards: [
         {
           title: "Northeastern University",
@@ -143,6 +143,22 @@ const SITE = {
           detail: "Summer 2026",
           icon: "",
           initials: "EDR",
+          accent: "blue",
+          width: "1fr",
+          offset: "0rem",
+        },
+      ],
+    },
+    {
+      date: "2027",
+      gap: "0rem",
+      cards: [
+        {
+          title: "Manufacturing Engineer",
+          subtitle: "Amphenol PCD",
+          detail: "Jan 11 – Jun 11, 2027",
+          icon: "assets/AmphenolPCD.png",
+          initials: "PCD",
           accent: "blue",
           width: "1fr",
           offset: "0rem",
