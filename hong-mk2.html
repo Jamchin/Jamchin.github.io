@@ -204,7 +204,7 @@
             </h2>
 
             <p>
-              A robotic arm with a shared shoulder/elbow axis, geared elbow-roll transmission, and MATLAB-to-Arduino control. Hardware and documentation are in progress.
+              A robotic arm with a shared shoulder/elbow axis, carbon-fiber upper-arm linkages, a geared elbow-roll transmission, a bevel-driven wrist pitch, and MATLAB-to-Arduino control. Hardware and documentation are in progress.
             </p>
 
           </div>
@@ -241,7 +241,7 @@
               <h2 class="mono" id="turret-title">1.1 / Turret</h2>
               <span class="mono muted">Base rotation</span>
             </div>
-<p class="subsystem-summary">The turret provides rotation at the base of the arm.</p>
+<p class="subsystem-summary">A single servo bolted to the base rotates the turret platform, which connects to the rest of the arm.</p>
 <details class="content-details"><summary>Turret assembly view</summary>
 <div class="details-body">
 
@@ -267,7 +267,7 @@
                 <article class="story-step" id="turret-detail" data-view="turret" data-title="Turret assembly" data-detail="Detail view" data-label="Turret assembly">
                   <p class="step-count">1.1 / TURRET</p>
                   <h3>Start at<br>the base.</h3>
-                  <p>A dedicated view of the turret assembly, with space for the mechanism, design decisions, and build details.</p>
+                  <p>The turret is just a servo bolted to the base and attached directly to the turret platform that carries the rest of the robot.</p>
 
                 </article>
               </div>
@@ -284,7 +284,7 @@
             <h2 class="mono" id="shoulder-elbow-title">1.2 / Shoulder / elbow axis</h2>
             <span class="mono muted">From components to motion</span>
           </div>
-<p class="subsystem-summary">The shoulder and elbow motors share an axis.</p>
+<p class="subsystem-summary">Two servos spin on the same axle, which saves space and moves their weight closer to the base to reduce the load on the shoulder-pitch servo.</p>
 <details class="content-details"><summary>Shoulder and elbow walkthrough</summary>
 <div class="details-body">
 
@@ -345,7 +345,7 @@
               >
                 <p class="step-count">02 / ASSEMBLED VIEW</p>
                 <h3>Back together.</h3>
-                <p>The shoulder and elbow motors share the same axis. This view shows their placement within the assembled mechanism.</p>
+                <p>The elbow servo passes straight through the two connector pieces of the shoulder-pitch mechanism, so both motors can move independently of each other.</p>
 
               </article>
 
@@ -397,7 +397,7 @@
               Inside the transmission
             </span>
           </div>
-<p class="subsystem-summary">Two DC motors drive a bevel system and planetary gearbox. With the ring gear fixed, the planet gears rotate the carbon-fiber tubes.</p>
+<p class="subsystem-summary">A planetary gearbox with a 3.31:1 reduction, driven by two small 3.3V DC motors on 90° bevels. The reduction trades some speed for torque while fitting the size limits of the mechanism. With the ring gear fixed, the planet gears rotate the carbon-fiber tubes.</p>
 <details class="content-details"><summary>Elbow-roll transmission walkthrough</summary>
 <div class="details-body">
 
@@ -511,8 +511,7 @@
                 </h3>
 
                 <p>
-                  Two small 3C DC motors feed the planetary gearbox through a bevel-gear
-                  system.
+                  Two small 3.3V DC motors sit on 90° bevels. The bevel gear spins the sun gear with the combined power of both motors, giving a 3.31:1 reduction chosen for size and for a good speed-for-torque trade.
                 </p>
 
 
@@ -592,7 +591,7 @@
             <h2 class="mono" id="wrist-title">1.4 / Wrist pitch</h2>
             <span class="mono muted">Exploded to collapsed</span>
           </div>
-<p class="subsystem-summary">Carbon-fiber tubes connect the elbow-roll assembly to the wrist-pitch mechanism.</p>
+<p class="subsystem-summary">A 90° bevel transmission lets the wrist-pitch motor sit inside the elbow linkage. That keeps the motor compact and less likely to create a moment that works against the elbow roll. Carbon-fiber tubes connect the elbow roll to this mechanism.</p>
 <details class="content-details"><summary>Wrist assembly walkthrough</summary>
 <div class="details-body">
 
@@ -677,7 +676,7 @@
             <h2 id="end-effector-title">End effector</h2>
             <p class="status mono muted">Coming soon</p>
             <p>
-              The end-effector design and its mechanism will be documented here.
+              Still a work in progress, with temporary photos for now. The finished version will use a rack and pinion to close two TPU-printed compliant grippers so they wrap around objects better.
             </p>
           </div>
 

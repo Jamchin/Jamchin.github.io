@@ -40,7 +40,7 @@ const SITE = {
       description: "A robotic arm, built from the joints up.",
       image: "assets/HMK2.png",
       imageAlt: "HONG MK2 robotic arm",
-      url: "https://stirring-track-6b6.notion.site/Robotic-arm-39ae22ea196780c29c91f9834e21711a?pvs=143",
+      url: "hong-mk2.html",
       accent: "coral",
     },
     {
@@ -51,7 +51,7 @@ const SITE = {
       description: "Version 1 of the robotic arm!",
       image: "assets/HMK1.png",
       imageAlt: "HONG MK1 robotic arm",
-      url: "https://stirring-track-6b6.notion.site/V1-Robotic-Arm-3c9e22ea196780d38880dfa74419b0a4?pvs=143",
+      url: "hong-mk1.html",
       accent: "lime",
     },
     {
@@ -73,7 +73,7 @@ const SITE = {
       description: "From an idea to an interactive game.",
       image: "assets/ClawMachine.png",
       imageAlt: "Carnival crane game",
-      url: "https://stirring-track-6b6.notion.site/Claw-Machine-2d5e22ea196780629303ed867653f1d7?pvs=143",
+      url: "claw-machine.html",
       accent: "amber",
     },
     {

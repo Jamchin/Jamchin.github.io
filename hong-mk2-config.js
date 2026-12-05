@@ -23,7 +23,7 @@ window.HONG_MK2 = {
   // Paste the full GitHub repository URL here when ready.
   // Example: "https://github.com/your-username/your-repository"
   // Empty quotes keep the button visible but unavailable.
-  githubUrl: "",
+  githubUrl: "https://github.com/Jamchin/HONG-MK2",
 
   // SOFTWARE CONTROL PIPELINE: edit these sentences to update each hover/tap card.
   // Keep the stage names (computer, arduino, arm) so the page can find the right text.
