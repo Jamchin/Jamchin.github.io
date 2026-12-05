@@ -20,14 +20,14 @@
   if (location.protocol === "file:") return;
 
   const SDK = "https://www.gstatic.com/firebasejs/13.4.0/";
-  // LIMITS. These match firestore.rules (maxWords, maxChars, dailyLimit, the 15-second
-  // gap and the 30-minute view window); the rules enforce them, these numbers only
+  // LIMITS. These match firestore.rules (maxWords, maxChars, dailyLimit, gapSeconds
+  // and the 30-minute view window); the rules enforce them, these numbers only
   // shape the messages. Change both files together.
   const MAX_WORDS = 1000;
   const MAX_CHARS = 10000;
   const MAX_NAME = 40;
   const DAILY_LIMIT = 40; // comments per visitor per day; days start at midnight UTC
-  const GAP_SECONDS = 15;
+  const GAP_SECONDS = 5;
   const RECOUNT_MS = 30 * 60 * 1000;
   const DAY_MS = 86400000;
   // Invisible characters that flip the direction of the text around them. firestore.rules refuses them.
@@ -564,7 +564,7 @@
           } else if (error && error.code === "permission-denied") {
             status.textContent = paused
               ? "New comments were just paused. Your text is still here; try again later."
-              : `You're posting quickly. Wait ${GAP_SECONDS} seconds between comments, then try again.`;
+              : `Wait ${GAP_SECONDS} seconds between comments, then try again.`;
           } else {
             status.textContent = "Couldn't post that. Check your connection and try again.";
           }

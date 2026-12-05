@@ -99,7 +99,7 @@ The data lives in a free Google Firebase project that you own. Until `engage-con
 
 `firestore.rules` enforces these, so they hold even against someone who skips the website and writes to the database directly:
 
-- **One person:** at most 40 comments a day (days start at midnight UTC), at least 15 seconds apart. Replies count. Your own comments as the author have no limit.
+- **One person:** at most 40 comments a day (days start at midnight UTC), at least 5 seconds apart. Replies count. Your own comments as the author have no limit.
 - **Length:** 1,000 words a comment, and 10,000 characters as a backstop for very long words. The comment box shows a word count once a comment passes 800 words.
 - **Plain text:** comments are always shown as text, never run as HTML or code. Invisible characters that flip the direction of the text are removed before posting and refused by the rules.
 

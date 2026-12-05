@@ -26,6 +26,7 @@ service cloud.firestore {
     function maxWords() { return 1000; }   // words in one comment
     function maxChars() { return 10000; }  // characters in one comment, a backstop for very long words
     function dailyLimit() { return 40; }   // comments per visitor per day (days start at midnight UTC)
+    function gapSeconds() { return 5; }    // seconds a visitor waits between comments
     function dayNow() { return int(request.time.toMillis() / 86400000); }
 
     function signedIn() { return request.auth != null; }
@@ -129,7 +130,7 @@ service cloud.firestore {
     }
 
     // When each visitor last posted (last), and how many comments they've posted on
-    // this day (day, count). Visitors wait 15 seconds between posts and may post
+    // this day (day, count). Visitors wait gapSeconds() between posts and may post
     // dailyLimit() a day; the author has neither limit.
     match /commenters/{uid} {
       allow read: if isMe(uid);
@@ -142,7 +143,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['last', 'day', 'count'])
         && request.resource.data.last == request.time
         && request.resource.data.day == dayNow()
-        && (isAuthor() || request.time > resource.data.last + duration.value(15, 's'))
+        && (isAuthor() || request.time > resource.data.last + duration.value(gapSeconds(), 's'))
         && ((resource.data.get('day', -1) == dayNow()
               && request.resource.data.count == resource.data.get('count', 0) + 1
               && (isAuthor() || request.resource.data.count <= dailyLimit()))
