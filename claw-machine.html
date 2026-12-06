@@ -14,14 +14,16 @@
 <body>
   <div class="top-bar">
     <a href="index.html#projects">← All projects</a>
-    <span class="sheet-no">DWG CLW-2A · SHEET <b data-sheet-no>01</b> / 05</span>
+    <span class="sheet-no">DWG CLW-2A · SHEET <b data-sheet-no>01</b> / 07</span>
   </div>
 
   <nav class="sheet-index" aria-label="Sheets">
     <a href="#top"><span>Overview</span></a>
-    <a href="#gantry"><span>Gantry</span></a>
+    <a href="#hardware"><span>Hardware</span></a>
     <a href="#electronics"><span>Electronics</span></a>
-    <a href="#media"><span>Media</span></a>
+    <a href="#software"><span>Software</span></a>
+    <a href="#testing"><span>Testing</span></a>
+    <a href="#demo"><span>Demo day</span></a>
     <a href="#comments"><span>Comments</span></a>
   </nav>
 
@@ -39,10 +41,10 @@
           <ul class="spec-strip" aria-label="Key specifications">
             <li><b>2</b><small>Axis gantry</small></li>
             <li><b>2′</b><small>Aluminum extrusions</small></li>
-            <li><b>2</b><small>DC motors</small></li>
+            <li><b>2</b><small>DC gantry motors</small></li>
             <li><b>5</b><small>Team members</small></li>
           </ul>
-          <p class="software-line"><strong>Tools</strong> SolidWorks · 3D printing · Circuits</p>
+          <p class="software-line"><strong>Tools</strong> SolidWorks · 3D printing · Circuits · MicroPython · Arduino</p>
           <div class="hero-links" aria-label="Project resources">
             <a href="https://stirring-track-6b6.notion.site/Claw-Machine-2d5e22ea196780629303ed867653f1d7?pvs=143" target="_blank" rel="noopener">Original Notion page ↗</a>
           </div>
@@ -54,16 +56,32 @@
             <figcaption><b>FIG 1.1</b>The finished claw machine.</figcaption>
           </figure>
         </div>
+
+        <div class="split summary reveal">
+          <div>
+            <h3 style="margin-top:0">Purpose</h3>
+            <p>Our team built a carnival-style crane game for an expo at the Boston Children's Museum, as part of Cornerstone 2 and the museum's Project Fun labs. Kids play it with a joystick and a button, and the goal is for them to learn a little about how it works.</p>
+          </div>
+          <div>
+            <h3 style="margin-top:0">Summary</h3>
+            <ul class="bullet-list">
+              <li>Designed and fabricated an electromechanical crane game with motorized 2D gantry motion and joystick control.</li>
+              <li>Programmed a Raspberry Pi Pico in MicroPython, using classes to represent hardware components and a state machine to organize the game logic.</li>
+              <li>Soldered and wired the joystick, limit switches and DC motor connections, and routed the wiring throughout the assembly.</li>
+              <li>Electronics failed on demo day, so I reconfigured the system into an Arduino-controlled ball-transfer game and delivered a working final demonstration.</li>
+            </ul>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- SHEET 02 · GANTRY -->
-    <section class="scene" id="gantry" data-sheet="2" aria-labelledby="gantry-title">
+    <!-- SHEET 02 · HARDWARE -->
+    <section class="scene" id="hardware" data-sheet="2" aria-labelledby="hardware-title">
       <div class="scene-inner">
         <div class="split">
           <div class="lead-copy reveal">
             <p class="eyebrow">Sheet 02 · Mechanical</p>
-            <h2 id="gantry-title">The gantry</h2>
+            <h2 id="hardware-title">The hardware</h2>
             <div class="dimension" aria-hidden="true"></div>
             <p>This was a group project, so I mostly focused on the two-axis gantry assembly, plus most of the software and electrical work.</p>
             <h3>The team</h3>
@@ -72,15 +90,35 @@
             </ul>
           </div>
           <div class="reveal">
-            <h3 style="margin-top:0">Hardware</h3>
+            <h3 style="margin-top:0">Gantry</h3>
             <ul class="bullet-list">
               <li>Two 2′ aluminum extrusions form the frame.</li>
               <li>Three sliders use bearings and a belt to traverse each axis. One was later replaced by a teammate.</li>
               <li>A belt tensioner on the X axis keeps the belt tight.</li>
               <li>A cable chain manages the wiring.</li>
             </ul>
-            <div class="media-slot" role="img" aria-label="Photo of the gantry sliders, coming soon"><span><b>Gantry sliders</b>Photo coming soon</span></div>
+            <figure>
+              <div class="plate plate-dark"><video controls playsinline preload="none" poster="assets/claw/slider-motor.jpg" aria-label="A gantry slider carriage with its motor" style="aspect-ratio:16/9"><source src="assets/claw/slider-motor.mp4" type="video/mp4"></video></div>
+              <figcaption><b>FIG 2.1</b>A slider carriage with its bearings and motor.</figcaption>
+            </figure>
           </div>
+        </div>
+
+        <h3 class="reveal">Cable chain</h3>
+        <p class="reveal">The 3D-printed cable chain keeps the wiring out of the way as the carriage travels along the axis.</p>
+        <div class="gallery gallery-3 reveal">
+            <figure class="clip">
+              <div class="plate plate-dark"><video controls playsinline preload="none" poster="assets/claw/cable-chain-a.jpg" aria-label="Cable chain, view 1" style="aspect-ratio:16/9"><source src="assets/claw/cable-chain-a.mp4" type="video/mp4"></video></div>
+              <figcaption><b>FIG 2.2</b>Cable chain, view 1</figcaption>
+            </figure>
+            <figure class="clip">
+              <div class="plate plate-dark"><video controls playsinline preload="none" poster="assets/claw/cable-chain-b.jpg" aria-label="Cable chain, view 2" style="aspect-ratio:16/9"><source src="assets/claw/cable-chain-b.mp4" type="video/mp4"></video></div>
+              <figcaption><b>FIG 2.3</b>Cable chain, view 2</figcaption>
+            </figure>
+            <figure class="clip">
+              <div class="plate plate-dark"><video controls playsinline preload="none" poster="assets/claw/cable-chain-c.jpg" aria-label="Cable chain, view 3" style="aspect-ratio:16/9"><source src="assets/claw/cable-chain-c.mp4" type="video/mp4"></video></div>
+              <figcaption><b>FIG 2.4</b>Cable chain, view 3</figcaption>
+            </figure>
         </div>
       </div>
     </section>
@@ -88,42 +126,281 @@
     <!-- SHEET 03 · ELECTRONICS -->
     <section class="scene" id="electronics" data-sheet="3" aria-labelledby="electronics-title">
       <div class="scene-inner">
-        <p class="eyebrow">Sheet 03 · Electrical</p>
-        <h2 id="electronics-title">Electronics &amp; software</h2>
-        <div class="dimension" aria-hidden="true"></div>
-        <p class="reveal">I handled most of the wiring and control code. The gantry is driven by two motors and homed with limit switches.</p>
-        <div class="stat-row reveal">
-          <div class="stat"><small>Motors</small><b>2<i>DC</i></b><em>Clamped onto the machine frame</em></div>
-          <div class="stat"><small>Limit switches</small><b>2</b><em>Hot-glued to the frame</em></div>
-          <div class="stat"><small>Axes</small><b>X · Y</b><em>Belt driven</em></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SHEET 04 · MEDIA -->
-    <section class="scene" id="media" data-sheet="4" aria-labelledby="media-title">
-      <div class="scene-inner">
         <div class="split">
           <div class="lead-copy reveal">
-            <p class="eyebrow">Sheet 04 · Media</p>
-            <h2 id="media-title">Working gantry</h2>
+            <p class="eyebrow">Sheet 03 · Electrical</p>
+            <h2 id="electronics-title">Electronics</h2>
             <div class="dimension" aria-hidden="true"></div>
-            <p>A video of the gantry moving under motor control.</p>
+            <p>I handled most of the wiring. A Raspberry Pi Pico reads the joystick, button and limit switches, and drives three motors, a servo and a speaker. Motor power comes from a battery pack through two high-current driver boards.</p>
+            <p>I soldered the joystick, limit switch and motor connections and extended the wiring through the whole assembly.</p>
           </div>
           <div class="reveal">
-            <!-- Replace this slot with: <div class="plate"><video controls playsinline preload="none" src="assets/claw/gantry.mp4"></video></div> -->
-            <div class="media-slot" role="img" aria-label="Video of the working gantry, coming soon"><span><b>Video of the working gantry</b>Coming soon</span></div>
+            <figure>
+              <div class="plate plate-dark"><a href="assets/claw/electronics.jpg" target="_blank" rel="noopener"><img src="assets/claw/electronics.jpg" alt="The control electronics: two blue IBT_2 motor drivers, a Raspberry Pi Pico on a perfboard, a small voltage display, a breadboard and a battery pack on a wooden base" loading="lazy" style="aspect-ratio:4/3"></a></div>
+              <figcaption><b>FIG 3.1</b>The control board: two IBT_2 drivers, the Pico, a voltage display and the battery pack.</figcaption>
+            </figure>
           </div>
+        </div>
+
+        <div class="stat-row reveal">
+          <div class="stat"><small>Motors</small><b>3<i>DC</i></b><em>X axis, Z axis and claw lift</em></div>
+          <div class="stat"><small>Limit switches</small><b>3</b><em>Two for homing, one at the chute</em></div>
+          <div class="stat"><small>Driver boards</small><b>3</b><em>Two IBT_2 and one TB6612FNG</em></div>
+        </div>
+
+        <h3 class="reveal">Circuit diagram</h3>
+        <p class="reveal">A block-level view of how everything connects. Pin labels are the Pico GPIO numbers used in the firmware.</p>
+        <figure class="reveal">
+          <div class="plate plate-dark sch-wrap"><svg class="sch" viewBox="0 0 1000 620" role="img" aria-labelledby="sch-t sch-d" xmlns="http://www.w3.org/2000/svg">
+  <title id="sch-t">Block-level circuit diagram</title>
+  <desc id="sch-d">Inputs (joystick, button, three limit switches) feed the Raspberry Pi Pico. The Pico drives two IBT_2 motor drivers for the X and Z gantry motors, a TB6612FNG driver for the claw lift motor, the claw servo, an audio module with a speaker, and a status LED. A battery pack feeds the motor drivers through a power switch, and a logic supply feeds the Pico.</desc>
+
+  <!-- signal lines: inputs -->
+  <g class="sig">
+    <path d="M200 90H330"/><path d="M200 160H330"/><path d="M200 230H330"/><path d="M200 300H330"/><path d="M200 370H330"/>
+  </g>
+  <!-- signal lines: outputs -->
+  <g class="sig">
+    <path d="M530 90H650"/><path d="M530 160H650"/><path d="M530 230H650"/><path d="M530 300H650"/><path d="M530 370H650"/><path d="M530 440H650"/>
+    <path d="M800 90H860"/><path d="M800 160H860"/><path d="M800 230H860"/><path d="M800 370H860"/>
+  </g>
+  <!-- power -->
+  <g class="pwr">
+    <path d="M200 575H240"/><path d="M330 575H632"/><path d="M632 575V104"/>
+    <path d="M632 104H650"/><path d="M632 174H650"/><path d="M632 244H650"/>
+    <path d="M430 575V534"/><path d="M430 500V480"/>
+  </g>
+  <circle class="dot" cx="632" cy="575" r="3.5"/><circle class="dot" cx="430" cy="575" r="3.5"/>
+
+  <!-- pico -->
+  <rect class="box pico" x="330" y="50" width="200" height="430"/>
+  <text class="t1" x="430" y="82" text-anchor="middle">RASPBERRY PI PICO</text>
+  <text class="t2" x="430" y="100" text-anchor="middle">MicroPython · 3.3 V logic</text>
+
+  <!-- inputs -->
+  <g class="in">
+    <rect class="box" x="20" y="67" width="180" height="46"/><text class="t1" x="32" y="87">Joystick</text><text class="t2" x="32" y="103">2-axis analog</text>
+    <rect class="box" x="20" y="137" width="180" height="46"/><text class="t1" x="32" y="157">Start / grab button</text><text class="t2" x="32" y="173">pull-up input</text>
+    <rect class="box" x="20" y="207" width="180" height="46"/><text class="t1" x="32" y="227">X limit switch</text><text class="t2" x="32" y="243">homing</text>
+    <rect class="box" x="20" y="277" width="180" height="46"/><text class="t1" x="32" y="297">Z limit switch</text><text class="t2" x="32" y="313">homing</text>
+    <rect class="box" x="20" y="347" width="180" height="46"/><text class="t1" x="32" y="367">Chute switch</text><text class="t2" x="32" y="383">win detection</text>
+  </g>
+  <g class="pin" text-anchor="middle">
+    <text x="265" y="84">GP27 · GP28</text><text x="265" y="154">GP20</text><text x="265" y="224">GP3</text><text x="265" y="294">GP22</text><text x="265" y="364">GP4</text>
+  </g>
+
+  <!-- outputs -->
+  <g class="out">
+    <rect class="box" x="650" y="67" width="150" height="46"/><text class="t1" x="662" y="87">IBT_2 driver</text><text class="t2" x="662" y="103">X axis</text>
+    <rect class="box" x="650" y="137" width="150" height="46"/><text class="t1" x="662" y="157">IBT_2 driver</text><text class="t2" x="662" y="173">Z axis</text>
+    <rect class="box" x="650" y="207" width="150" height="46"/><text class="t1" x="662" y="227">TB6612FNG</text><text class="t2" x="662" y="243">claw lift</text>
+    <rect class="box" x="650" y="277" width="150" height="46"/><text class="t1" x="662" y="297">Claw servo</text><text class="t2" x="662" y="313">PWM, 0–180°</text>
+    <rect class="box" x="650" y="347" width="150" height="46"/><text class="t1" x="662" y="367">Audio module</text><text class="t2" x="662" y="383">DFPlayer-style</text>
+    <rect class="box" x="650" y="417" width="150" height="46"/><text class="t1" x="662" y="437">Status LED</text><text class="t2" x="662" y="453">on while running</text>
+
+    <rect class="box load" x="860" y="67" width="120" height="46"/><text class="t1" x="872" y="87">DC motor</text><text class="t2" x="872" y="103">X axis</text>
+    <rect class="box load" x="860" y="137" width="120" height="46"/><text class="t1" x="872" y="157">DC motor</text><text class="t2" x="872" y="173">Z axis</text>
+    <rect class="box load" x="860" y="207" width="120" height="46"/><text class="t1" x="872" y="227">DC motor</text><text class="t2" x="872" y="243">claw lift</text>
+    <rect class="box load" x="860" y="347" width="120" height="46"/><text class="t1" x="872" y="367">Speaker</text>
+  </g>
+  <g class="pin" text-anchor="middle">
+    <text x="575" y="84">GP18·19</text><text x="575" y="154">GP16·17</text><text x="575" y="224">GP9·10·11</text><text x="575" y="294">GP21</text><text x="575" y="364">GP0·1·14</text><text x="575" y="434">GP5</text>
+  </g>
+
+  <!-- power block -->
+  <g class="pwrbox">
+    <rect class="box pbox" x="20" y="552" width="180" height="46"/><text class="t1" x="32" y="572">Battery pack</text><text class="t2" x="32" y="588">main power source</text>
+    <rect class="box pbox" x="240" y="558" width="90" height="34"/><text class="t1" x="285" y="579" text-anchor="middle">Switch</text>
+    <rect class="box pbox" x="380" y="500" width="100" height="34"/><text class="t1" x="430" y="521" text-anchor="middle">Logic supply</text>
+  </g>
+  <text class="t2" x="644" y="560">Motor power</text>
+
+  <!-- legend -->
+  <g class="legend">
+    <path class="pwr" d="M720 585H760"/><text class="t2" x="768" y="589">Power</text>
+    <path class="sig" d="M840 585H880"/><text class="t2" x="888" y="589">Signal</text>
+  </g>
+</svg></div>
+          <figcaption><b>FIG 3.2</b>Simplified circuit diagram. Not a full schematic.</figcaption>
+        </figure>
+
+        <h3 class="reveal">Parts list</h3>
+        <div class="parts-wrap reveal">
+          <table class="parts">
+            <thead><tr><th scope="col">Part</th><th scope="col">Role</th><th scope="col">Connection</th></tr></thead>
+            <tbody>
+<tr><th scope="row">Raspberry Pi Pico</th><td>Runs the MicroPython game loop</td><td>Soldered onto a perfboard</td></tr>
+<tr><th scope="row">2 × IBT_2 (BTS7960) driver</th><td>H-bridge drivers for the X and Z gantry motors</td><td>2 PWM pins each</td></tr>
+<tr><th scope="row">TB6612FNG driver</th><td>Drives the claw lift motor</td><td>1 PWM + 2 direction pins</td></tr>
+<tr><th scope="row">3 × DC motor</th><td>X axis, Z axis and claw lift</td><td>Clamped to the frame</td></tr>
+<tr><th scope="row">Hobby servo</th><td>Opens and closes the claw</td><td>1 PWM pin</td></tr>
+<tr><th scope="row">Joystick</th><td>Player control of X and Z</td><td>2 analog pins</td></tr>
+<tr><th scope="row">Arcade button</th><td>Starts the game and triggers the grab</td><td>1 input, pull-up</td></tr>
+<tr><th scope="row">3 × limit switch</th><td>X and Z homing, plus the chute win sensor</td><td>1 input each, pull-up</td></tr>
+<tr><th scope="row">Audio module + speaker</th><td>Background music and sound effects</td><td>UART + busy pin</td></tr>
+<tr><th scope="row">Battery pack, switch, voltage display</th><td>Main power, on/off and a live voltage readout</td><td>Wired through lever connectors</td></tr>
+<tr><th scope="row">Breadboard and 3D-printed mounts</th><td>Prototyping space and mounts on a wooden base board</td><td>—</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
 
-    <!-- SHEET 05 · COMMENTS -->
-    <section class="scene" id="comments" data-sheet="5" aria-labelledby="comments-title">
+    <!-- SHEET 04 · SOFTWARE -->
+    <section class="scene" id="software" data-sheet="4" aria-labelledby="software-title">
       <div class="scene-inner">
         <div class="split">
           <div class="lead-copy reveal">
-            <p class="eyebrow">Sheet 05 · Discussion</p>
+            <p class="eyebrow">Sheet 04 · Firmware</p>
+            <h2 id="software-title">The software</h2>
+            <div class="dimension" aria-hidden="true"></div>
+            <p>The whole machine runs on one MicroPython program on a Raspberry Pi Pico. It reads a joystick and a button, drives the gantry and claw, and plays music, all as a small state machine that loops forever.</p>
+            <p>I wrote the firmware over about eleven weeks (January to April 2026) in a Git repository, merging in a teammate's code along the way.</p>
+          </div>
+          <div class="reveal">
+            <figure>
+              <div class="plate plate-dark"><a href="assets/claw/state-flowchart.png" target="_blank" rel="noopener"><img src="assets/claw/state-flowchart.png" alt="Flowchart of the game states: idle, playing, grabbing, win and lose" loading="lazy"></a></div>
+              <figcaption><b>FIG 4.1</b>Game state flowchart. Click to enlarge.</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <h3 class="reveal">How it's organized</h3>
+        <p class="reveal">Each file has one job, so a wiring change touches one place and a driver change touches another.</p>
+        <div class="stat-row reveal">
+          <div class="stat"><small><code>config.py</code></small><b>Pins</b><em>One pin map for every motor, switch, joystick axis, servo and speaker</em></div>
+          <div class="stat"><small><code>sensors.py</code></small><b>Inputs</b><em>Limit switch, button and joystick classes</em></div>
+          <div class="stat"><small><code>output_control.py</code></small><b>Outputs</b><em>DC motor, claw servo, lift driver and speaker classes</em></div>
+          <div class="stat"><small><code>main.py</code></small><b>Game</b><em>Homing, the grab routine and the state loop</em></div>
+        </div>
+
+        <div class="split">
+          <div class="reveal">
+            <h3 style="margin-top:0">Game states</h3>
+            <ul class="bullet-list">
+              <li><strong>Idle</strong>: motors stopped, claw closed, waiting for the start button.</li>
+              <li><strong>Playing</strong>: the joystick drives the X and Z motors and a 60 second clock runs while music plays.</li>
+              <li><strong>Grabbing</strong>: pressing the button stops the music and runs the grab routine.</li>
+              <li><strong>Win / Lose</strong>: a chute limit switch decides the result, the claw resets, and the machine returns to idle.</li>
+            </ul>
+          </div>
+          <div class="reveal">
+            <h3 style="margin-top:0">Homing</h3>
+            <p>Nothing on the gantry reports its position, so on boot (and after every grab) the code homes it. It drives X into its limit switch, stops, then does the same for Z. Every move after that starts from a known corner.</p>
+            <pre><code>while not x_lim_switch.pressed():
+    XMotor.set_speed(-100)
+XMotor.set_speed(0)
+while not z_lim_switch.pressed():
+    ZMotor.set_speed(100)
+ZMotor.set_speed(0)</code></pre>
+          </div>
+        </div>
+
+        <div class="split">
+          <div class="reveal">
+            <h3 style="margin-top:0">The grab routine</h3>
+            <p>The claw has no encoder, so the grab is timed: stop the gantry, open the claw, lower, close, raise, home, then release over the chute.</p>
+            <pre><code>YMotor.set_speed(30, -1)   # lower
+time.sleep(2)
+ClawServo.write(0)         # close
+time.sleep(1.75)
+YMotor.set_speed(35, 1)    # raise
+time.sleep(4)
+calibration_sequence(...)  # home, then open over the chute</code></pre>
+          </div>
+          <div class="reveal">
+            <h3 style="margin-top:0">Driver details</h3>
+            <ul class="bullet-list">
+              <li><strong>Joystick:</strong> the 16-bit ADC reading is mapped to −100…100, with a small dead zone so a resting stick doesn't creep the motors.</li>
+              <li><strong>Gantry motors:</strong> a <code>DC</code> class sends signed speeds to a two-PWM motor driver at 20 kHz, clamped to ±100.</li>
+              <li><strong>Claw servo:</strong> angle is converted to a 600–2600 µs pulse and clamped to 0–180°.</li>
+              <li><strong>Music:</strong> a DFPlayer-style module takes play and stop commands as serial bytes over UART.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3 class="reveal">How it evolved</h3>
+        <ul class="bullet-list reveal">
+          <li>Started with a class per output (motor, servo) so the rest of the code never touches raw PWM.</li>
+          <li>Tried stepper motors and an electromagnet claw early on, then dropped them for DC motors and a servo gripper.</li>
+          <li>Began with a class-based controller, then moved to the flat state loop above, which was easier to debug on the real machine.</li>
+          <li>Used separate small test scripts for the motor driver and speaker before wiring anything into the game loop.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SHEET 05 · TESTING -->
+    <section class="scene" id="testing" data-sheet="5" aria-labelledby="testing-title">
+      <div class="scene-inner">
+        <div class="split">
+          <div class="lead-copy reveal">
+            <p class="eyebrow">Sheet 05 · Testing</p>
+            <h2 id="testing-title">Testing</h2>
+            <div class="dimension" aria-hidden="true"></div>
+            <p>Before the final build, we tested each piece on its own: a slider on the bench, the motors on a breadboard, then the whole gantry under joystick control. Videos are muted; press play on any of them.</p>
+          </div>
+          <div class="reveal">
+            <figure class="clip">
+              <div class="plate plate-dark"><video controls playsinline preload="none" poster="assets/claw/gantry-run.jpg" aria-label="The gantry in motion" style="aspect-ratio:16/9"><source src="assets/claw/gantry-run.mp4" type="video/mp4"></video></div>
+              <figcaption><b>FIG 5.1</b>The gantry in motion</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="gallery gallery-3 reveal">
+            <figure class="clip">
+              <div class="plate plate-dark"><video controls playsinline preload="none" poster="assets/claw/slider-breadboard.jpg" aria-label="A slider on the bench, wired to a breadboard" style="aspect-ratio:9/16"><source src="assets/claw/slider-breadboard.mp4" type="video/mp4"></video></div>
+              <figcaption><b>FIG 5.2</b>A slider on the bench, wired to a breadboard</figcaption>
+            </figure>
+            <figure class="clip">
+              <div class="plate plate-dark"><video controls playsinline preload="none" poster="assets/claw/gantry-lab.jpg" aria-label="Gantry in the lab during the build" style="aspect-ratio:9/16"><source src="assets/claw/gantry-lab.mp4" type="video/mp4"></video></div>
+              <figcaption><b>FIG 5.3</b>Gantry in the lab during the build</figcaption>
+            </figure>
+            <figure class="clip">
+              <div class="plate plate-dark"><video controls playsinline preload="none" poster="assets/claw/gantry-joystick.jpg" aria-label="Gantry driven from the joystick" style="aspect-ratio:9/16"><source src="assets/claw/gantry-joystick.mp4" type="video/mp4"></video></div>
+              <figcaption><b>FIG 5.4</b>Gantry driven from the joystick</figcaption>
+            </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHEET 06 · DEMO DAY -->
+    <section class="scene" id="demo" data-sheet="6" aria-labelledby="demo-title">
+      <div class="scene-inner">
+        <div class="split">
+          <div class="lead-copy reveal">
+            <p class="eyebrow">Sheet 06 · Final product</p>
+            <h2 id="demo-title">Demo day</h2>
+            <div class="dimension" aria-hidden="true"></div>
+            <p>When the electronics failed on demo day, we reconfigured the machine into an Arduino-controlled ball-transfer game and ran that at the expo instead.</p>
+          </div>
+          <div class="reveal">
+            <figure class="clip">
+              <div class="plate plate-dark"><video controls playsinline preload="none" poster="assets/claw/demo-day.jpg" aria-label="The ball-transfer game at the expo" style="aspect-ratio:9/16"><source src="assets/claw/demo-day.mp4" type="video/mp4"></video></div>
+              <figcaption><b>FIG 6.1</b>The ball-transfer game at the expo</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="gallery gallery-3 reveal">
+            <figure class="clip">
+              <div class="plate plate-dark"><a href="assets/claw/demo-photo-1.jpg" target="_blank" rel="noopener"><img src="assets/claw/demo-photo-1.jpg" alt="A hand holding a yellow rubber-band gripper over a playfield with four tennis balls" loading="lazy" style="aspect-ratio:3/4"></a></div>
+              <figcaption><b>FIG 6.2</b>The gripper and the ball playfield</figcaption>
+            </figure>
+            <figure class="clip">
+              <div class="plate plate-dark"><a href="assets/claw/demo-photo-2.jpg" target="_blank" rel="noopener"><img src="assets/claw/demo-photo-2.jpg" alt="The yellow gripper reaching toward a tennis ball on the playfield" loading="lazy" style="aspect-ratio:3/4"></a></div>
+              <figcaption><b>FIG 6.3</b>Another angle of the playfield</figcaption>
+            </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHEET 07 · COMMENTS -->
+    <section class="scene" id="comments" data-sheet="7" aria-labelledby="comments-title">
+      <div class="scene-inner">
+        <div class="split">
+          <div class="lead-copy reveal">
+            <p class="eyebrow">Sheet 07 · Discussion</p>
             <h2 id="comments-title">Comments</h2>
             <div class="dimension" aria-hidden="true"></div>
             <p>Questions or feedback on the machine? Leave a comment. Add your name, or post as Anonymous.</p>

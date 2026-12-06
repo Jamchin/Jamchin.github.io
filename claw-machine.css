@@ -8,3 +8,38 @@
 .people { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; padding: 0; list-style: none; }
 .people li { padding: 6px 12px; border: 1px solid var(--line); font: 12px/1.3 var(--mono); letter-spacing: 0.06em; color: var(--white); }
 .people li.me { border-color: var(--accent); color: var(--accent); }
+.plate-dark { background: #0f1015; }
+.plate-dark img { background: #0f1015; max-height: 640px; }
+.gallery { display: grid; gap: 18px; align-items: start; margin: 0 0 28px; }
+.gallery-3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)); }
+.gallery .clip { min-width: 0; }
+.plate-dark video, .plate-dark img { width: 100%; height: auto; max-height: none; object-fit: cover; }
+.split .plate-dark video { max-height: 440px; object-fit: contain; }
+
+/* Circuit diagram */
+.sch-wrap { padding: 14px; overflow-x: auto; }
+.sch { display: block; width: 100%; min-width: 760px; height: auto; font-family: var(--mono); }
+.sch .box { fill: var(--sunken); stroke: var(--line); stroke-width: 1.2; }
+.sch .box.pico { stroke: var(--accent); stroke-width: 1.6; }
+.sch .box.pbox { stroke: var(--accent); stroke-opacity: 0.6; }
+.sch .box.load { stroke-dasharray: 4 3; }
+.sch .t1 { fill: var(--white); font-size: 12px; letter-spacing: 0.02em; }
+.sch .t2 { fill: var(--muted); font-size: 10px; letter-spacing: 0.04em; }
+.sch .pin text { fill: var(--accent); font-size: 10px; }
+.sch .sig path { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+.sch .pwr, .sch path.pwr { fill: none; stroke: var(--accent); stroke-width: 2; }
+.sch .legend path.sig { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+.sch .dot { fill: var(--accent); }
+
+/* Parts list */
+.parts-wrap { overflow-x: auto; margin: 0 0 8px; }
+.parts { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.parts th, .parts td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+.parts thead th { font: 11px/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); border-bottom-color: var(--accent); }
+.parts tbody th { color: var(--white); font-weight: 600; }
+.parts td { color: var(--muted); }
+.parts td:last-child { font: 12px/1.5 var(--mono); }
+
+/* Purpose + summary sit inside the hero grid: span every column so they get the full width. */
+.hero-grid > .summary { grid-column: 1 / -1; margin-top: 24px; }
+.summary .bullet-list { max-width: none; }

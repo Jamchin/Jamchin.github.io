@@ -14,13 +14,14 @@
 <body>
   <div class="top-bar">
     <a href="index.html#projects">← All projects</a>
-    <span class="sheet-no">DWG HNG-1A · SHEET <b data-sheet-no>01</b> / 04</span>
+    <span class="sheet-no">DWG HNG-1A · SHEET <b data-sheet-no>01</b> / 05</span>
   </div>
 
   <nav class="sheet-index" aria-label="Sheets">
     <a href="#top"><span>Overview</span></a>
-    <a href="#joints"><span>Joints</span></a>
+    <a href="#joints"><span>Arm</span></a>
     <a href="#bearings"><span>Bearings</span></a>
+    <a href="#drawings"><span>Drawings</span></a>
     <a href="#comments"><span>Comments</span></a>
   </nav>
 
@@ -51,10 +52,11 @@
             <div class="mk1-views" role="group" aria-label="Camera views">
               <button type="button" data-view="iso">Iso</button><button type="button" data-view="front">Front</button><button type="button" data-view="side">Side</button><button type="button" data-view="top">Top</button>
             </div>
+            <div class="mk1-cube" data-cube role="group" aria-label="View cube: click a face, edge or corner to look from there"></div>
           </div>
           <div class="mk1-tools" role="group" aria-label="Model controls">
             <label>Explode <input type="range" min="0" max="100" value="0" data-explode aria-label="Explode"></label>
-            <label>Section <input type="range" min="0" max="100" value="100" data-section aria-label="Section cut"></label>
+            <label>Section <input type="range" min="0" max="100" value="100" data-section aria-label="Section cut"><span class="axis" role="group" aria-label="Section axis"><button type="button" data-axis="x" aria-pressed="true">X</button><button type="button" data-axis="y" aria-pressed="false">Y</button><button type="button" data-axis="z" aria-pressed="false">Z</button></span></label>
             <button type="button" data-xray aria-pressed="false">X-ray</button>
             <button type="button" data-wire aria-pressed="false">Wireframe</button>
             <button type="button" data-rotate aria-pressed="false">Auto-rotate</button>
@@ -77,7 +79,7 @@
       </div>
     </section>
 
-    <!-- SHEET 02 · JOINTS -->
+    <!-- SHEET 02 · THE ARM -->
     <section class="scene" id="joints" data-sheet="2" aria-labelledby="joints-title">
       <div class="scene-inner">
         <div class="split">
@@ -85,46 +87,105 @@
             <p class="eyebrow">Sheet 02 · Mechanical</p>
             <h2 id="joints-title">The arm</h2>
             <div class="dimension" aria-hidden="true"></div>
-            <p>MK1 was the first full pass at the arm. Each section was modeled in Onshape, with engineering drawings and a photo of the real assembly alongside.</p>
-            <p>More documentation is coming soon.</p>
+            <p>MK1 was the first full pass at the arm. Each section was modeled in Onshape and checked against engineering drawings.</p>
+            <h3>Sections</h3>
+            <ul class="bullet-list">
+              <li>Turret and base, with a custom ball bearing</li>
+              <li>Shoulder</li>
+              <li>Elbow and upper arm</li>
+              <li>Elbow roll, in its own bearing housing</li>
+              <li>Four-bar claw</li>
+            </ul>
+            <p>Drag the model above, or pick a subsystem to isolate it.</p>
           </div>
           <div class="reveal">
-            <h3 style="margin-top:0">Sections</h3>
-            <ul class="bullet-list">
-              <li>Turret and base</li>
-              <li>Shoulder</li>
-              <li>Elbow</li>
-              <li>Wrist roll</li>
-              <li>Claw</li>
-            </ul>
-            <div class="media-slot" role="img" aria-label="Photos and engineering drawings, coming soon"><span><b>Real assembly · Onshape model · drawings</b>Images coming soon</span></div>
+            <figure>
+              <div class="plate"><a href="assets/hongmk1/drawings/full-assembly.png"><img src="assets/hongmk1/drawings/full-assembly.png" width="1557" height="1228" loading="lazy" alt="Engineering drawing of the full assembly: left, back, top and isometric views, with overall dimensions 91.986, 72.083 and 36.734 mm"></a></div>
+              <figcaption><b>DWG 1</b>Full assembly: left, back, top and isometric views. Click to enlarge.</figcaption>
+            </figure>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SHEET 03 · BEARINGS -->
+    <!-- SHEET 03 · TURRET BASE BEARING ITERATIONS (tools/cad-viewer/bearings.js) -->
     <section class="scene" id="bearings" data-sheet="3" aria-labelledby="bearings-title">
       <div class="scene-inner">
-        <p class="eyebrow">Sheet 03 · Iteration</p>
-        <h2 id="bearings-title">Custom ball bearings</h2>
+        <p class="eyebrow">Sheet 03 · Turret &amp; base</p>
+        <h2 id="bearings-title">Ball bearing iterations</h2>
         <div class="dimension" aria-hidden="true"></div>
-        <p class="reveal">The custom ball bearing went through four iterations. The lessons from each fed into the considerations for the next version of the arm.</p>
-        <div class="stat-row reveal">
-          <div class="stat"><small>Iteration 1</small><b>I</b><em>First design</em></div>
-          <div class="stat"><small>Iteration 2</small><b>II</b><em>Refined</em></div>
-          <div class="stat"><small>Iteration 3</small><b>III</b><em>Refined</em></div>
-          <div class="stat"><small>Iteration 4</small><b>IV</b><em>Final for MK1</em></div>
+        <p class="reveal">The turret turns on a custom 3D-printed ball bearing. I went through four versions, changing the sizing and tolerances each time until it ran right. Flip between them below, and pull each one apart.</p>
+
+        <div class="brg" data-bearings data-start="3" data-ready="false">
+          <div class="brg-stage">
+            <canvas aria-label="3D model of the selected bearing iteration. Drag to orbit, scroll to zoom."></canvas>
+            <div class="brg-views" role="group" aria-label="Camera views"><button type="button" data-bview="iso">Iso</button><button type="button" data-bview="top">Top</button><button type="button" data-bview="side">Side</button></div>
+          </div>
+          <div class="brg-panel">
+            <div class="brg-tabs" role="group" aria-label="Bearing iteration">
+              <button type="button" data-iter aria-pressed="false">1</button><button type="button" data-iter aria-pressed="false">2</button><button type="button" data-iter aria-pressed="false">3</button><button type="button" data-iter aria-pressed="true">4</button>
+            </div>
+            <h3 data-spec="name">Base cap V4</h3>
+            <dl class="brg-specs">
+              <div><dt>Balls</dt><dd data-spec="balls">—</dd></div>
+              <div><dt>Inner ring, mm</dt><dd data-spec="inner">—</dd></div>
+              <div><dt>Outer ring, mm</dt><dd data-spec="outer">—</dd></div>
+              <div><dt>Height</dt><dd data-spec="height">—</dd></div>
+              <div><dt>Cage</dt><dd data-spec="cage">—</dd></div>
+            </dl>
+            <div class="brg-notes">
+              <p data-note="0" hidden><b>Iteration 1, small base bearing.</b> A small test bearing: 12 balls of Ø3.8 mm between a Ø13 mm inner ring and a 24.9 × 21 mm outer ring with two mounting ears. No cage. It proved the idea before scaling up.</p>
+              <p data-note="1" hidden><b>Iteration 2, base cap V2.</b> Scaled up to the real base: an 84 × 69.9 mm outer ring around a Ø58 mm inner ring that is 22 mm tall, packed with 26 balls of Ø5.7 mm and no cage.</p>
+              <p data-note="2" hidden><b>Iteration 3, base cap V3.</b> Slimmed to a 10.5 mm stack, with the inner ring cut from 22 to 9 mm tall. The 26 loose balls became 9, held in a two-piece Ø63 mm cage. This is the version in the full assembly above.</p>
+              <p data-note="3"><b>Iteration 4, base cap V4.</b> The same layout with 8 balls in a two-piece cage that has a pocket for each. The inner ring grew to Ø58.2 mm and the outer ring to 70.1 mm, a 0.2 mm change that sets how freely it turns.</p>
+            </div>
+            <div class="brg-tools" role="group" aria-label="Model controls">
+              <label>Explode <input type="range" min="0" max="100" value="0" data-explode aria-label="Explode"></label>
+              <button type="button" data-xray aria-pressed="false">X-ray</button>
+              <button type="button" data-rotate aria-pressed="false">Auto-rotate</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="fig-grid reveal" style="margin-top:28px">
+          <figure>
+            <div class="plate"><img src="assets/hongmk1/renders/bearing-small-base.png" width="1100" height="920" loading="lazy" alt="Render of the small base bearing: twelve gold balls between an inner and outer ring, with two mounting ears"></div>
+            <figcaption><b>ITER 1</b>Small base bearing.</figcaption>
+          </figure>
+          <figure>
+            <div class="plate"><img src="assets/hongmk1/renders/bearing-v2.png" width="1060" height="740" loading="lazy" alt="Render of base cap V2: a ring of many small gold balls with eight screw holes in the inner ring"></div>
+            <figcaption><b>ITER 2</b>Base cap V2, with eight screw holes in the inner ring.</figcaption>
+          </figure>
         </div>
       </div>
     </section>
 
-    <!-- SHEET 04 · COMMENTS -->
-    <section class="scene" id="comments" data-sheet="4" aria-labelledby="comments-title">
+    <!-- SHEET 04 · DRAWINGS -->
+    <section class="scene" id="drawings" data-sheet="4" aria-labelledby="drawings-title">
+      <div class="scene-inner">
+        <p class="eyebrow">Sheet 04 · Documentation</p>
+        <h2 id="drawings-title">Engineering drawings</h2>
+        <div class="dimension" aria-hidden="true"></div>
+        <p class="reveal">Drawings made in Onshape for the two moving assemblies. Click either to enlarge.</p>
+        <div class="fig-grid reveal">
+          <figure>
+            <div class="plate"><a href="assets/hongmk1/drawings/elbow-roll.png"><img src="assets/hongmk1/drawings/elbow-roll.png" width="1567" height="1210" loading="lazy" alt="Engineering drawing of the elbow roll: left, front and two isometric views, with a Ø58.5 mm housing and a 29.8 mm key"></a></div>
+            <figcaption><b>DWG 2</b>Elbow roll. The housing is Ø58.5 mm, with a cross-slot key on top and the bearing balls underneath.</figcaption>
+          </figure>
+          <figure>
+            <div class="plate"><a href="assets/hongmk1/drawings/claw-4bar.png"><img src="assets/hongmk1/drawings/claw-4bar.png" width="1164" height="900" loading="lazy" alt="Engineering drawing of the four-bar claw: left, front, top and isometric views, with 31 mm links and Ø2 mm pins"></a></div>
+            <figcaption><b>DWG 3</b>Four-bar claw. A 9-tooth gear drives the larger gear, and 31 mm links on Ø2 mm pins close the fingers.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHEET 05 · COMMENTS -->
+    <section class="scene" id="comments" data-sheet="5" aria-labelledby="comments-title">
       <div class="scene-inner">
         <div class="split">
           <div class="lead-copy reveal">
-            <p class="eyebrow">Sheet 04 · Discussion</p>
+            <p class="eyebrow">Sheet 05 · Discussion</p>
             <h2 id="comments-title">Comments</h2>
             <div class="dimension" aria-hidden="true"></div>
             <p>Questions or feedback on the arm? Leave a comment. Add your name, or post as Anonymous.</p>
@@ -153,6 +214,7 @@
   <script src="content-details.js" defer></script>
   <script src="planar-blueprint.js" defer></script>
   <script src="assets/hongmk1/cad/viewer.bundle.js" defer></script>
+  <script src="assets/hongmk1/cad/bearings.bundle.js" defer></script>
   <script src="engage-config.js" defer></script>
   <script src="engage.js" defer></script>
 </body>
